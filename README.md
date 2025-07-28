@@ -48,16 +48,37 @@ npm install
 nx run-many --target=build --all
 ```
 
-### Running Services
+### Development Mode
 
 ```bash
-# Start both services
-nx run-many --target=serve --projects=services-order,services-customer
+# Start all services and watch library changes
+npm run dev
 
-# Or start individual services
-nx serve services-order
-nx serve services-customer
+# Start specific service with library watch mode
+npm run dev:customer  # For customer service
+npm run dev:order    # For order service
+
+# Watch only the library
+npm run watch:lib
 ```
+
+### Debugging
+
+You can debug the services and library code using your preferred IDE:
+
+1. **Using Node.js Inspector**:
+   ```bash
+   # Start service with inspector
+   NODE_OPTIONS="--inspect" npm run dev:customer
+   ```
+   Then connect using your IDE's debugger or Chrome DevTools (chrome://inspect)
+
+2. **IDE Setup**:
+   - Set Node parameters: `--inspect`
+   - JavaScript file: `node_modules/.bin/nx`
+   - Application parameters: `serve services-customer`
+   - Working directory: Project root
+   - Before launch: Run `npm run watch:lib`
 
 ### Library Version Management
 
@@ -282,10 +303,12 @@ Services are deployed through AWS CodePipeline:
 - AWS CLI v2+
 - AWS CDK (optional, for infrastructure development)
 
-### Recommended Extensions
-- VS Code NX Console
-- VS Code ESLint
-- VS Code Prettier
+### Recommended IDE Features
+- TypeScript support
+- ESLint integration
+- Prettier integration
+- Node.js debugging capabilities
+- Nx Console (if available for your IDE)
 
 ## Additional Information
 

@@ -1,7 +1,7 @@
 {
-  "name": "customer-service",
-  "$schema": "../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "customer-service/src",
+  "name": "services-customer",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "services/customer/src",
   "projectType": "application",
   "tags": [],
   "targets": {

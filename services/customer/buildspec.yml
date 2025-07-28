@@ -1,0 +1,33 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 18
+    commands:
+      - npm install -g nx
+      - npm ci
+  
+  pre_build:
+    commands:
+      - echo Installing service dependencies...
+      - npm install @my-ecommerce-platform/commerce-interface@1.0.x
+      - npm install @my-ecommerce-platform/config
+
+  build:
+    commands:
+      - echo Building customer service...
+      - nx build services-customer --prod
+
+  post_build:
+    commands:
+      - echo Running tests...
+      - nx test services-customer
+      - echo Preparing service artifacts...
+      - mkdir -p artifacts/customer
+      - cp -r dist/customer/* artifacts/customer/
+
+artifacts:
+  files:
+    - artifacts/customer/**/*
+  base-directory: .

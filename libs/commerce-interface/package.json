@@ -14,6 +14,14 @@
       "types": "./src/index.ts"
     }
   },
+  "publishConfig": {
+    "registry": "https://my-ecommerce-artifacts-${AWS_ACCOUNT_ID}.d.codeartifact.${AWS_REGION}.amazonaws.com/npm/my-ecommerce-artifacts/"
+  },
+  "scripts": {
+    "build": "nx build",
+    "test": "nx test",
+    "publish:artifact": "npm publish"
+  },
   "peerDependencies": {
     "@nestjs/common": "^10.0.0"
   }

@@ -164,15 +164,87 @@ nx test services-order
    - Make changes and test
    - Create PR against main
 
+## AWS Infrastructure
+
+The project uses AWS services for CI/CD pipeline and artifact management.
+
+### AWS Services Used
+
+- **AWS CodePipeline**: Manages the CI/CD pipeline for services
+- **AWS CodeBuild**: Handles build and test processes
+- **AWS CodeArtifact**: Stores and manages library packages
+- **AWS S3**: Stores pipeline artifacts
+- **AWS CloudFormation**: Manages infrastructure as code
+
+### Infrastructure Setup
+
+1. Configure AWS CLI:
+   ```bash
+   aws configure
+   ```
+
+2. Deploy infrastructure:
+   ```bash
+   aws cloudformation create-stack \
+     --stack-name my-ecommerce-platform \
+     --template-body file://infrastructure/cloudformation.yml \
+     --capabilities CAPABILITY_IAM
+   ```
+
+3. Configure CodeArtifact:
+   ```bash
+   # Login to CodeArtifact
+   aws codeartifact login \
+     --tool npm \
+     --repository my-ecommerce-artifacts \
+     --domain my-ecommerce-platform
+
+   # Set environment variables
+   export AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+   export AWS_REGION=$(aws configure get region)
+   ```
+
+### Library Package Management
+
+Library packages are published to AWS CodeArtifact:
+
+1. **Publishing Libraries**:
+   ```bash
+   cd libs/commerce-interface
+   npm run publish:artifact
+   ```
+
+2. **Installing from CodeArtifact**:
+   ```bash
+   # For customer service (v1.0.x)
+   cd services/customer
+   npm install @my-ecommerce-platform/commerce-interface@1.0.x
+
+   # For order service (v1.1.x)
+   cd services/order
+   npm install @my-ecommerce-platform/commerce-interface@1.1.x
+   ```
+
 ## Deployment
 
-Each service can be deployed independently:
+Services are deployed through AWS CodePipeline:
 
-```bash
-# Build for production
-nx build services-customer --prod
-nx build services-order --prod
-```
+1. **Automated Deployment**:
+   - Push to `main` branch triggers the pipeline
+   - Pipeline builds, tests, and deploys services
+   - Library changes are published to CodeArtifact
+
+2. **Manual Build (Local)**:
+   ```bash
+   # Build for production
+   nx build services-customer --prod
+   nx build services-order --prod
+   ```
+
+3. **Pipeline Status**:
+   - Check pipeline status in AWS Console
+   - View build logs in CodeBuild
+   - Monitor deployments in CloudWatch
 
 ## Troubleshooting
 
@@ -182,10 +254,24 @@ nx build services-order --prod
    - Check package.json in each service
    - Verify correct branch for library changes
    - Ensure proper version bumping
+   - Verify CodeArtifact has the correct versions
 
 2. **Build Issues**:
    - Clean build files: `nx clean`
    - Rebuild: `nx run-many --target=build --all`
+   - Check CodeBuild logs for build failures
+
+3. **AWS Access Issues**:
+   - Verify AWS credentials are configured
+   - Check IAM roles and permissions
+   - Ensure CodeArtifact login is current
+   - Verify environment variables are set
+
+4. **Pipeline Issues**:
+   - Check CloudWatch logs for errors
+   - Verify buildspec.yml files are correct
+   - Ensure source code is properly pushed
+   - Check S3 bucket permissions
 
 ## Tools and Extensions
 
@@ -193,6 +279,8 @@ nx build services-order --prod
 - Node.js 16+
 - npm 7+
 - Git
+- AWS CLI v2+
+- AWS CDK (optional, for infrastructure development)
 
 ### Recommended Extensions
 - VS Code NX Console

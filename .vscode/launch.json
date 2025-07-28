@@ -33,6 +33,11 @@
     {
       "name": "Debug Customer Service + Library",
       "configurations": ["Debug Customer Service", "Debug Commerce Interface Tests"]
+    },
+    {
+      "name": "Debug With Watch Mode",
+      "configurations": ["Debug Customer Service"],
+      "preLaunchTask": "Watch All (Library + Services)"
     }
   ]
 }

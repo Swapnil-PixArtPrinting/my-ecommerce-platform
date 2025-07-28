@@ -24,7 +24,8 @@
       "dependsOn": ["build"],
       "options": {
         "buildTarget": "customer-service:build",
-        "runBuildTargetDependencies": false
+        "watch": true,
+        "runBuildTargetDependencies": true
       },
       "configurations": {
         "development": {

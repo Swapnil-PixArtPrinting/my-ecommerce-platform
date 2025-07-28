@@ -6,7 +6,11 @@
     "bump:config": "cd libs/config && npm version",
     "bump:commerce": "cd libs/commerce-interface && npm version",
     "update:order": "npm i @my-ecommerce-platform/config@latest @my-ecommerce-platform/commerce-interface@latest --workspace=order-service",
-    "update:customer": "npm i @my-ecommerce-platform/config@latest @my-ecommerce-platform/commerce-interface@latest --workspace=customer-service"
+    "update:customer": "npm i @my-ecommerce-platform/config@latest @my-ecommerce-platform/commerce-interface@latest --workspace=customer-service",
+    "dev": "nx run-many --target=serve --projects=commerce-interface,services-customer,services-order --parallel",
+    "dev:customer": "nx run-many --target=serve --projects=commerce-interface,services-customer --parallel",
+    "dev:order": "nx run-many --target=serve --projects=commerce-interface,services-order --parallel",
+    "watch:lib": "nx run commerce-interface:watch"
   },
   "private": true,
   "dependencies": {

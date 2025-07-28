@@ -26,6 +26,29 @@
       }
     },
     {
+      "label": "Watch Commerce Interface",
+      "type": "shell",
+      "command": "nx build commerce-interface --watch",
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^.*$",
+          "file": 1,
+          "location": 2,
+          "message": 3
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^.*Starting compilation",
+          "endsPattern": "^.*Compilation complete"
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "new"
+      }
+    },
+    {
       "label": "Watch Customer Service",
       "type": "shell",
       "command": "nx serve services-customer",
@@ -42,6 +65,43 @@
           "beginsPattern": "^.*Starting development server",
           "endsPattern": "^.*Compilation complete"
         }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "new"
+      }
+    },
+    {
+      "label": "Watch Order Service",
+      "type": "shell",
+      "command": "nx serve services-order",
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^.*$",
+          "file": 1,
+          "location": 2,
+          "message": 3
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^.*Starting development server",
+          "endsPattern": "^.*Compilation complete"
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "new"
+      }
+    },
+    {
+      "label": "Watch All (Library + Services)",
+      "dependsOn": ["Watch Commerce Interface", "Watch Customer Service", "Watch Order Service"],
+      "dependsOrder": "parallel",
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
       }
     }
   ]

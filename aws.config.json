@@ -3,7 +3,7 @@
 	"services": {
 		"pipeline": {
 			"repository": {
-				"name": "my-ecommerce-platform",
+				"name": "ocs",
 				"branch": "main"
 			},
 			"buildspec": {

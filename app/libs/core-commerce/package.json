@@ -15,7 +15,7 @@
 		}
 	},
 	"publishConfig": {
-		"registry": "https://my-ecommerce-artifacts-${AWS_ACCOUNT_ID}.d.codeartifact.${AWS_REGION}.amazonaws.com/npm/my-ecommerce-artifacts/"
+		"registry": "https://ocs-artifacts-${AWS_ACCOUNT_ID}.d.codeartifact.${AWS_REGION}.amazonaws.com/npm/ocs-artifacts/"
 	},
 	"scripts": {
 		"build": "nx build",

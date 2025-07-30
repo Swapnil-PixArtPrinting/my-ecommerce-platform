@@ -11,8 +11,8 @@ phases:
     pre_build:
         commands:
             - echo Installing service dependencies...
-            - npm install @my-ecommerce-platform/commerce-interface@1.1.x
-            - npm install @my-ecommerce-platform/config
+            - npm install @comcore/core-commerce@1.1.x
+            - npm install @comcore/common
 
     build:
         commands:

@@ -1,17 +1,19 @@
-# My E-commerce Platform
+# OCS (Online Commerce System)
 
-A microservices-based e-commerce platform built with NestJS and Nx.
+A modern microservices-based e-commerce platform built with NestJS and Nx.
 
 <a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
 
 ## Project Structure
 
 ```
-my-ecommerce-platform/
+ocs/
 ├── libs/                          # Shared libraries
-│   ├── config/                    # Configuration library
+│   ├── common/                    # Common utilities and configuration
 │   │   └── src/
-│   └── commerce-interface/        # Commerce interfaces and services
+│   ├── core-commerce/            # Core commerce interfaces and services
+│   │   └── src/
+│   └── aws-kit/                  # AWS integration services
 │       └── src/
 └── services/                      # Microservices
     ├── customer/                  # Customer-facing service
@@ -114,7 +116,7 @@ The project maintains multiple versions of the commerce-interface library to all
 
     # Update customer service
     cd ../../services/customer
-    npm install @my-ecommerce-platform/commerce-interface@1.0.x
+    npm install @comcore/core-commerce@1.0.x
     ```
 
     For v1.1.x (Order Service):
@@ -134,7 +136,7 @@ The project maintains multiple versions of the commerce-interface library to all
 
     # Update order service
     cd ../../services/order
-    npm install @my-ecommerce-platform/commerce-interface@1.1.x
+    npm install @comcore/core-commerce@1.1.x
     ```
 
 ### Development Guidelines
@@ -223,7 +225,7 @@ The project uses AWS services for CI/CD pipeline and artifact management.
 
     ```bash
     aws cloudformation create-stack \
-      --stack-name my-ecommerce-platform \
+      --stack-name ocs \
       --template-body file://infrastructure/cloudformation.yml \
       --capabilities CAPABILITY_IAM
     ```
@@ -235,7 +237,7 @@ The project uses AWS services for CI/CD pipeline and artifact management.
     aws codeartifact login \
       --tool npm \
       --repository my-ecommerce-artifacts \
-      --domain my-ecommerce-platform
+      --domain ocs
 
     # Set environment variables
     export AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
@@ -258,11 +260,11 @@ Library packages are published to AWS CodeArtifact:
     ```bash
     # For customer service (v1.0.x)
     cd services/customer
-    npm install @my-ecommerce-platform/commerce-interface@1.0.x
+    npm install @comcore/core-commerce@1.0.x
 
     # For order service (v1.1.x)
     cd services/order
-    npm install @my-ecommerce-platform/commerce-interface@1.1.x
+    npm install @comcore/core-commerce@1.1.x
     ```
 
 ## Deployment

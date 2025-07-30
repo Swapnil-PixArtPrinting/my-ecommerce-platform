@@ -4,7 +4,7 @@ Description: 'Infrastructure for My E-commerce Platform'
 Parameters:
     ProjectName:
         Type: String
-        Default: my-ecommerce-platform
+        Default: ocs
         Description: Name of the project
 
 Resources:
@@ -17,7 +17,7 @@ Resources:
     CodeArtifactRepository:
         Type: AWS::CodeArtifact::Repository
         Properties:
-            RepositoryName: my-ecommerce-artifacts
+            RepositoryName: ocs-artifacts
             DomainName: !Ref ProjectName
             DomainOwner: !Ref AWS::AccountId
 

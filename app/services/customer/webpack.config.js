@@ -7,9 +7,8 @@ module.exports = {
 	},
 	resolve: {
 		alias: {
-			'@my-ecommerce-platform/config': '@my-ecommerce-platform/config/customer',
-			'@my-ecommerce-platform/commerce-interface':
-				'@my-ecommerce-platform/commerce-interface/customer',
+			'@comcore/common': '@comcore/common/customer',
+			'@comcore/corecommerce': '@comcore/corecommerce/customer',
 		},
 	},
 	plugins: [

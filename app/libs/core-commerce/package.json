@@ -1,5 +1,5 @@
 {
-	"name": "@my-ecommerce-platform/commerce-interface",
+	"name": "@comcore/core-commerce",
 	"version": "1.0.0",
 	"private": true,
 	"main": "./src/index.ts",

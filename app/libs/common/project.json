@@ -1,7 +1,7 @@
 {
-	"name": "config",
+	"name": "common",
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
-	"sourceRoot": "libs/config/src",
+	"sourceRoot": "app/libs/common/src",
 	"projectType": "library",
 	"tags": [],
 	"// targets": "to see all targets run: nx show project config --web",

@@ -11,8 +11,8 @@
 		"forceConsistentCasingInFileNames": true,
 		"noFallthroughCasesInSwitch": true,
 		"paths": {
-			"@my-ecommerce-platform/config/order": ["./src"],
-			"@my-ecommerce-platform/config/customer": ["./src"]
+			"@comcore/corecommerce/order": ["./src"],
+			"@comcore/corecommerce/customer": ["./src"]
 		}
 	},
 	"include": ["src/**/*.ts"]

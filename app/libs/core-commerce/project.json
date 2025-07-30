@@ -1,7 +1,7 @@
 {
-	"name": "commerce-interface",
+	"name": "core-commerce",
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
-	"sourceRoot": "libs/commerce-interface/src",
+	"sourceRoot": "app/libs/corecommerce/src",
 	"projectType": "library",
 	"tags": [],
 	"targets": {
@@ -9,10 +9,10 @@
 			"executor": "@nx/js:tsc",
 			"outputs": ["{options.outputPath}"],
 			"options": {
-				"outputPath": "dist/libs/commerce-interface",
-				"main": "libs/commerce-interface/src/index.ts",
-				"tsConfig": "libs/commerce-interface/tsconfig.lib.json",
-				"assets": ["libs/commerce-interface/*.md"]
+				"outputPath": "dist/libs/corecommerce",
+				"main": "app/libs/corecommerce/src/index.ts",
+				"tsConfig": "app/libs/corecommerce/tsconfig.lib.json",
+				"assets": ["app/libs/corecommerce/*.md"]
 			},
 			"configurations": {
 				"production": {

@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { CommerceInterfaceModule } from '@my-ecommerce-platform/commerce-interface';
-import { ConfigModule } from '@my-ecommerce-platform/config';
+import { CommerceInterfaceModule } from '@comcore/core-commerce';
+import { ConfigModule } from '@comcore/common';
+import { AwsKitModule } from '@comcore/aws-kit';
 
 @Module({
-	imports: [CommerceInterfaceModule, ConfigModule],
+	imports: [CommerceInterfaceModule, ConfigModule, AwsKitModule],
 	controllers: [AppController],
 	providers: [AppService],
 })

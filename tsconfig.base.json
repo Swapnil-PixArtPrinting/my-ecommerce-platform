@@ -15,10 +15,9 @@
 		"skipDefaultLibCheck": true,
 		"baseUrl": ".",
 		"paths": {
-			"@my-ecommerce-platform/commerce-interface": [
-				"app/libs/commerce-interface/src/index.ts"
-			],
-			"@my-ecommerce-platform/config": ["app/libs/config/src/index.ts"]
+			"@comcore/core-commerce": ["app/libs/core-commerce/src/index.ts"],
+			"@comcore/common": ["app/libs/common/src/index.ts"],
+			"@comcore/aws-kit": ["app/libs/aws-kit/src/index.ts"]
 		}
 	},
 	"exclude": ["node_modules", "tmp"]

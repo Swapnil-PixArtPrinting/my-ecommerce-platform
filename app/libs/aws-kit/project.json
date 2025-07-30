@@ -1,0 +1,19 @@
+{
+	"name": "aws-kit",
+	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
+	"sourceRoot": "app/libs/aws-kit/src",
+	"projectType": "library",
+	"tags": [],
+	"targets": {
+		"build": {
+			"executor": "@nx/js:tsc",
+			"outputs": ["{options.outputPath}"],
+			"options": {
+				"outputPath": "dist/libs/aws-kit",
+				"main": "app/libs/aws-kit/src/index.ts",
+				"tsConfig": "app/libs/aws-kit/tsconfig.lib.json",
+				"assets": ["app/libs/aws-kit/*.md"]
+			}
+		}
+	}
+}

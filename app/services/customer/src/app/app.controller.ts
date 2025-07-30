@@ -7,28 +7,28 @@ type RegisterCustomerDto = RegisterData;
 
 @Controller()
 export class AppController {
-  constructor(
-    private readonly appService: AppService,
-    private readonly configService: ConfigService,
-    private readonly commerceService: CommerceService
-  ) {}
+	constructor(
+		private readonly appService: AppService,
+		private readonly configService: ConfigService,
+		private readonly commerceService: CommerceService,
+	) {}
 
-  @Post('register')
-  register(@Body() registerData: RegisterCustomerDto) {
-    const storeConfig = this.configService.getStoreConfig();
-    return this.appService.register({
-      ...registerData,
-      storeName: registerData.storeName || storeConfig.storeName
-    });
-  }
+	@Post('register')
+	register(@Body() registerData: RegisterCustomerDto) {
+		const storeConfig = this.configService.getStoreConfig();
+		return this.appService.register({
+			...registerData,
+			storeName: registerData.storeName || storeConfig.storeName,
+		});
+	}
 
-  @Get('store-info')
-  getStoreInfo() {
-    const storeConfig = this.configService.getStoreConfig();
-    const products = this.commerceService.getProducts();
-    return {
-      ...storeConfig,
-      productsCount: products.length
-    };
-  }
+	@Get('store-info')
+	getStoreInfo() {
+		const storeConfig = this.configService.getStoreConfig();
+		const products = this.commerceService.getProducts();
+		return {
+			...storeConfig,
+			productsCount: products.length,
+		};
+	}
 }

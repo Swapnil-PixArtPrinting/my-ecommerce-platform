@@ -7,7 +7,7 @@ phases:
     commands:
       - npm install -g nx
       - npm ci
-  
+
   pre_build:
     commands:
       - echo Installing service dependencies...

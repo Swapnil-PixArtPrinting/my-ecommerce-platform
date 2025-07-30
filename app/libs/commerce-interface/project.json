@@ -1,36 +1,36 @@
 {
-  "name": "commerce-interface",
-  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/commerce-interface/src",
-  "projectType": "library",
-  "tags": [],
-  "targets": {
-    "build": {
-      "executor": "@nx/js:tsc",
-      "outputs": ["{options.outputPath}"],
-      "options": {
-        "outputPath": "dist/libs/commerce-interface",
-        "main": "libs/commerce-interface/src/index.ts",
-        "tsConfig": "libs/commerce-interface/tsconfig.lib.json",
-        "assets": ["libs/commerce-interface/*.md"]
-      },
-      "configurations": {
-        "production": {
-          "optimization": true,
-          "extractLicenses": true,
-          "generatePackageJson": true
-        }
-      }
-    },
-    "watch": {
-      "executor": "@nx/js:tsc",
-      "options": {
-        "outputPath": "dist/libs/commerce-interface",
-        "main": "libs/commerce-interface/src/index.ts",
-        "tsConfig": "libs/commerce-interface/tsconfig.lib.json",
-        "assets": ["libs/commerce-interface/*.md"],
-        "watch": true
-      }
-    }
-  }
+	"name": "commerce-interface",
+	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
+	"sourceRoot": "libs/commerce-interface/src",
+	"projectType": "library",
+	"tags": [],
+	"targets": {
+		"build": {
+			"executor": "@nx/js:tsc",
+			"outputs": ["{options.outputPath}"],
+			"options": {
+				"outputPath": "dist/libs/commerce-interface",
+				"main": "libs/commerce-interface/src/index.ts",
+				"tsConfig": "libs/commerce-interface/tsconfig.lib.json",
+				"assets": ["libs/commerce-interface/*.md"]
+			},
+			"configurations": {
+				"production": {
+					"optimization": true,
+					"extractLicenses": true,
+					"generatePackageJson": true
+				}
+			}
+		},
+		"watch": {
+			"executor": "@nx/js:tsc",
+			"options": {
+				"outputPath": "dist/libs/commerce-interface",
+				"main": "libs/commerce-interface/src/index.ts",
+				"tsConfig": "libs/commerce-interface/tsconfig.lib.json",
+				"assets": ["libs/commerce-interface/*.md"],
+				"watch": true
+			}
+		}
+	}
 }

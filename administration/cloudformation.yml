@@ -156,7 +156,7 @@ Outputs:
   CodeArtifactRepositoryUrl:
     Description: URL of the CodeArtifact Repository
     Value: !GetAtt CodeArtifactRepository.RepositoryUri
-  
+
   PipelineUrl:
     Description: URL of the CodePipeline Console
     Value: !Sub https://console.aws.amazon.com/codepipeline/home?region=${AWS::Region}#/view/${ServicesPipeline}

@@ -1,28 +1,28 @@
 {
-  "name": "@my-ecommerce-platform/commerce-interface",
-  "version": "1.0.0",
-  "private": true,
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
-  "exports": {
-    "./order": {
-      "import": "./src/index.ts",
-      "types": "./src/index.ts"
-    },
-    "./customer": {
-      "import": "./src/index.ts",
-      "types": "./src/index.ts"
-    }
-  },
-  "publishConfig": {
-    "registry": "https://my-ecommerce-artifacts-${AWS_ACCOUNT_ID}.d.codeartifact.${AWS_REGION}.amazonaws.com/npm/my-ecommerce-artifacts/"
-  },
-  "scripts": {
-    "build": "nx build",
-    "test": "nx test",
-    "publish:artifact": "npm publish"
-  },
-  "peerDependencies": {
-    "@nestjs/common": "^10.0.0"
-  }
+	"name": "@my-ecommerce-platform/commerce-interface",
+	"version": "1.0.0",
+	"private": true,
+	"main": "./src/index.ts",
+	"types": "./src/index.ts",
+	"exports": {
+		"./order": {
+			"import": "./src/index.ts",
+			"types": "./src/index.ts"
+		},
+		"./customer": {
+			"import": "./src/index.ts",
+			"types": "./src/index.ts"
+		}
+	},
+	"publishConfig": {
+		"registry": "https://my-ecommerce-artifacts-${AWS_ACCOUNT_ID}.d.codeartifact.${AWS_REGION}.amazonaws.com/npm/my-ecommerce-artifacts/"
+	},
+	"scripts": {
+		"build": "nx build",
+		"test": "nx test",
+		"publish:artifact": "npm publish"
+	},
+	"peerDependencies": {
+		"@nestjs/common": "^10.0.0"
+	}
 }

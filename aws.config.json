@@ -1,22 +1,22 @@
 {
-  "region": "us-east-1",
-  "services": {
-    "pipeline": {
-      "repository": {
-        "name": "my-ecommerce-platform",
-        "branch": "main"
-      },
-      "buildspec": {
-        "customer": "services/customer/buildspec.yml",
-        "order": "services/order/buildspec.yml"
-      }
-    },
-    "artifact": {
-      "repository": "my-ecommerce-artifacts",
-      "packages": {
-        "commerce-interface": "libs/commerce-interface",
-        "config": "libs/config"
-      }
-    }
-  }
+	"region": "us-east-1",
+	"services": {
+		"pipeline": {
+			"repository": {
+				"name": "my-ecommerce-platform",
+				"branch": "main"
+			},
+			"buildspec": {
+				"customer": "services/customer/buildspec.yml",
+				"order": "services/order/buildspec.yml"
+			}
+		},
+		"artifact": {
+			"repository": "my-ecommerce-artifacts",
+			"packages": {
+				"commerce-interface": "libs/commerce-interface",
+				"config": "libs/config"
+			}
+		}
+	}
 }

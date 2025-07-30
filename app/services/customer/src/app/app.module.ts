@@ -5,8 +5,8 @@ import { CommerceInterfaceModule } from '@my-ecommerce-platform/commerce-interfa
 import { ConfigModule } from '@my-ecommerce-platform/config';
 
 @Module({
-  imports: [CommerceInterfaceModule, ConfigModule],
-  controllers: [AppController],
-  providers: [AppService],
+	imports: [CommerceInterfaceModule, ConfigModule],
+	controllers: [AppController],
+	providers: [AppService],
 })
 export class AppModule {}

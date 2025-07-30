@@ -28,12 +28,15 @@ my-ecommerce-platform/
 ## Shared Libraries
 
 ### Commerce Interface Library
+
 Manages product interfaces and shared commerce services.
+
 - Currently maintains two active versions:
   - v1.0.x: Used by customer-service
   - v1.1.x: Used by order-service (includes category features)
 
 ### Config Library
+
 Handles shared configuration across services.
 
 ## Development
@@ -67,10 +70,12 @@ npm run watch:lib
 You can debug the services and library code using your preferred IDE:
 
 1. **Using Node.js Inspector**:
+
    ```bash
    # Start service with inspector
    NODE_OPTIONS="--inspect" npm run dev:customer
    ```
+
    Then connect using your IDE's debugger or Chrome DevTools (chrome://inspect)
 
 2. **IDE Setup**:
@@ -87,6 +92,7 @@ The project maintains multiple versions of the commerce-interface library to all
 #### Working with Different Library Versions
 
 1. **Normal Development**:
+
    - Each service specifies its required library version in package.json
    - Customer Service uses v1.0.x
    - Order Service uses v1.1.x
@@ -94,6 +100,7 @@ The project maintains multiple versions of the commerce-interface library to all
 2. **Making Library Changes**:
 
    For v1.0.x (Customer Service):
+
    ```bash
    # Switch to maintenance branch
    cd libs/commerce-interface
@@ -111,6 +118,7 @@ The project maintains multiple versions of the commerce-interface library to all
    ```
 
    For v1.1.x (Order Service):
+
    ```bash
    # Use main branch
    cd libs/commerce-interface
@@ -132,10 +140,12 @@ The project maintains multiple versions of the commerce-interface library to all
 ### Development Guidelines
 
 1. **Service Development**:
+
    - No branch switching needed for normal service development
    - Services always use their specified library versions
 
 2. **Library Development**:
+
    - Use maintenance/v1.0.x branch for customer-service compatible changes
    - Use main branch for order-service features
    - Always bump version after changes
@@ -160,22 +170,26 @@ nx test services-order
 ## API Endpoints
 
 ### Customer Service (Port 3001)
+
 - POST /register - Customer registration
 - GET /store-info - Get store information
 
 ### Order Service (Port 3000)
+
 - GET /order-info - Get order information
 - GET /product/:id - Get product details
 
 ## Version History
 
 ### Commerce Interface Library
+
 - v1.0.1: Bug fixes for customer service (includes stock filtering)
 - v1.1.0: Added category support for products
 
 ## Contributing
 
 1. For bug fixes in v1.0.x:
+
    - Create branch from maintenance/v1.0.x
    - Make changes and test
    - Create PR against maintenance/v1.0.x
@@ -200,11 +214,13 @@ The project uses AWS services for CI/CD pipeline and artifact management.
 ### Infrastructure Setup
 
 1. Configure AWS CLI:
+
    ```bash
    aws configure
    ```
 
 2. Deploy infrastructure:
+
    ```bash
    aws cloudformation create-stack \
      --stack-name my-ecommerce-platform \
@@ -213,6 +229,7 @@ The project uses AWS services for CI/CD pipeline and artifact management.
    ```
 
 3. Configure CodeArtifact:
+
    ```bash
    # Login to CodeArtifact
    aws codeartifact login \
@@ -230,12 +247,14 @@ The project uses AWS services for CI/CD pipeline and artifact management.
 Library packages are published to AWS CodeArtifact:
 
 1. **Publishing Libraries**:
+
    ```bash
    cd libs/commerce-interface
    npm run publish:artifact
    ```
 
 2. **Installing from CodeArtifact**:
+
    ```bash
    # For customer service (v1.0.x)
    cd services/customer
@@ -251,11 +270,13 @@ Library packages are published to AWS CodeArtifact:
 Services are deployed through AWS CodePipeline:
 
 1. **Automated Deployment**:
+
    - Push to `main` branch triggers the pipeline
    - Pipeline builds, tests, and deploys services
    - Library changes are published to CodeArtifact
 
 2. **Manual Build (Local)**:
+
    ```bash
    # Build for production
    nx build services-customer --prod
@@ -272,17 +293,20 @@ Services are deployed through AWS CodePipeline:
 ### Common Issues
 
 1. **Version Mismatch**:
+
    - Check package.json in each service
    - Verify correct branch for library changes
    - Ensure proper version bumping
    - Verify CodeArtifact has the correct versions
 
 2. **Build Issues**:
+
    - Clean build files: `nx clean`
    - Rebuild: `nx run-many --target=build --all`
    - Check CodeBuild logs for build failures
 
 3. **AWS Access Issues**:
+
    - Verify AWS credentials are configured
    - Check IAM roles and permissions
    - Ensure CodeArtifact login is current
@@ -297,6 +321,7 @@ Services are deployed through AWS CodePipeline:
 ## Tools and Extensions
 
 ### Required Tools
+
 - Node.js 16+
 - npm 7+
 - Git
@@ -304,6 +329,7 @@ Services are deployed through AWS CodePipeline:
 - AWS CDK (optional, for infrastructure development)
 
 ### Recommended IDE Features
+
 - TypeScript support
 - ESLint integration
 - Prettier integration

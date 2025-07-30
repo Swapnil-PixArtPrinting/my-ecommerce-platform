@@ -1,11 +1,11 @@
 export interface StoreConfig {
-  storeName: string;
-  currency: string;
-  timezone: string;
+	storeName: string;
+	currency: string;
+	timezone: string;
 }
 
 export interface TenantConfig {
-  tenantId: string;
-  features: string[];
-  maxProducts: number;
+	tenantId: string;
+	features: string[];
+	maxProducts: number;
 }

@@ -1,32 +1,32 @@
 version: 0.2
 
 phases:
-  install:
-    runtime-versions:
-      nodejs: 18
-    commands:
-      - npm install -g nx
-      - npm ci
-      - pip install --upgrade codeartifact-publisher
+    install:
+        runtime-versions:
+            nodejs: 18
+        commands:
+            - npm install -g nx
+            - npm ci
+            - pip install --upgrade codeartifact-publisher
 
-  pre_build:
-    commands:
-      - echo Preparing library build...
-      - export VERSION=$(node -p "require('./package.json').version")
-      - aws codeartifact login --tool npm --repository my-ecommerce-artifacts --domain my-ecommerce
+    pre_build:
+        commands:
+            - echo Preparing library build...
+            - export VERSION=$(node -p "require('./package.json').version")
+            - aws codeartifact login --tool npm --repository my-ecommerce-artifacts --domain my-ecommerce
 
-  build:
-    commands:
-      - echo Building library...
-      - nx build commerce-interface
+    build:
+        commands:
+            - echo Building library...
+            - nx build commerce-interface
 
-  post_build:
-    commands:
-      - echo Publishing to CodeArtifact...
-      - cd dist/libs/commerce-interface
-      - npm publish
+    post_build:
+        commands:
+            - echo Publishing to CodeArtifact...
+            - cd dist/libs/commerce-interface
+            - npm publish
 
 artifacts:
-  files:
-    - dist/libs/commerce-interface/**/*
-  base-directory: .
+    files:
+        - dist/libs/commerce-interface/**/*
+    base-directory: .

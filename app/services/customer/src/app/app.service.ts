@@ -57,7 +57,9 @@ export class AppService {
 
 			return ApiResponse.success({ token });
 		} catch (error) {
-			return ApiResponse.error(error instanceof Error ? error.message : 'Registration failed');
+			return ApiResponse.error(
+				error instanceof Error ? error.message : 'Registration failed',
+			);
 		}
 	}
 }

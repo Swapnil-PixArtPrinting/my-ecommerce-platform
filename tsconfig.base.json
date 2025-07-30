@@ -15,7 +15,9 @@
 		"skipDefaultLibCheck": true,
 		"baseUrl": ".",
 		"paths": {
-			"@my-ecommerce-platform/commerce-interface": ["app/libs/commerce-interface/src/index.ts"],
+			"@my-ecommerce-platform/commerce-interface": [
+				"app/libs/commerce-interface/src/index.ts"
+			],
 			"@my-ecommerce-platform/config": ["app/libs/config/src/index.ts"]
 		}
 	},

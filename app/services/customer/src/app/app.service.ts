@@ -3,7 +3,9 @@ import { IsEmail, IsString, MinLength } from 'class-validator';
 import { hashPassword, generateToken, sanitizeInput } from '../../../../shared/security';
 import { validateAndThrow } from '../../../../shared/validation';
 import { createLogMessage, formatLogMessage } from '../../../../shared/logging';
-import { ApiResponse, Customer } from '../../../../shared/types';
+import { ApiResponse } from '../../../../shared/types';
+import type { Customer } from '@comcore/core-commerce';
+import { CommerceService } from '@comcore/core-commerce';
 
 export class RegisterData {
 	@IsEmail()
@@ -19,6 +21,8 @@ export class RegisterData {
 
 @Injectable()
 export class AppService {
+	constructor(private readonly commerceService: CommerceService) {}
+
 	async register(data: RegisterData): Promise<ApiResponse<{ token: string }>> {
 		try {
 			// Validate input
@@ -30,8 +34,8 @@ export class AppService {
 			// Hash password
 			const { hash, salt } = hashPassword(data.password);
 
-			// Generate customer data
-			const customer: Partial<Customer> = {
+			// Generate customer data and save using commerce service
+			const customerData: Partial<Customer> = {
 				email: data.email,
 				passwordHash: hash,
 				passwordSalt: salt,
@@ -39,7 +43,8 @@ export class AppService {
 				isActive: true,
 			};
 
-			// In a real app, save to database here
+			// Save customer using commerce service
+			await this.commerceService.saveCustomer(customerData);
 
 			// Generate access token
 			const token = generateToken();

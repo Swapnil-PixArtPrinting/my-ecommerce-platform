@@ -1,4 +1,4 @@
-# OCS (Online Commerce System)
+# My E-commerce Platform
 
 A modern microservices-based e-commerce platform built with NestJS and Nx.
 
@@ -7,19 +7,18 @@ A modern microservices-based e-commerce platform built with NestJS and Nx.
 ## Project Structure
 
 ```
-ocs/
-├── libs/                          # Shared libraries
-│   ├── common/                    # Common utilities and configuration
-│   │   └── src/
-│   ├── core-commerce/            # Core commerce interfaces and services
-│   │   └── src/
-│   └── aws-kit/                  # AWS integration services
-│       └── src/
-└── services/                      # Microservices
-    ├── customer/                  # Customer-facing service
-    │   └── src/
-    └── order/                    # Order management service
-        └── src/
+my-ecommerce-platform/
+├── administration/         # AWS Infrastructure
+├── app/
+│   ├── libs/              # Shared libraries
+│   │   ├── aws-kit/      # AWS integration services
+│   │   ├── common/       # Common utilities and configuration
+│   │   └── core-commerce/# Core commerce interfaces and services
+│   ├── services/         # Microservices
+│   │   ├── customer/     # Customer-facing service
+│   │   └── order/       # Order management service
+│   └── shared/          # Shared utilities
+└── docs/                # Project documentation
 ```
 
 ## Services
@@ -29,13 +28,13 @@ ocs/
 
 ## Shared Libraries
 
-### Commerce Interface Library
+### Core Commerce Library
 
 Manages product interfaces and shared commerce services.
 
 -   Currently maintains two active versions:
-    -   v1.0.x: Used by customer-service
-    -   v1.1.x: Used by order-service (includes category features)
+    -   v1.2.0: Used by Customer Service
+    -   v1.9.2: Used by Order Service (includes enhanced features)
 
 ### Config Library
 
@@ -87,56 +86,133 @@ You can debug the services and library code using your preferred IDE:
     - Working directory: Project root
     - Before launch: Run `npm run watch:lib`
 
-### Library Version Management
+## Team Collaboration Guide
 
-The project maintains multiple versions of the commerce-interface library to allow independent service evolution.
+### Branching Strategy
 
-#### Working with Different Library Versions
+We follow a specialized branching strategy to manage multiple versions of libraries and services:
 
-1. **Normal Development**:
+#### Service Branches
 
-    - Each service specifies its required library version in package.json
-    - Customer Service uses v1.0.x
-    - Order Service uses v1.1.x
+-   Each service has its own main branch:
+    -   `customer-service-main`
+    -   `order-service-main`
 
-2. **Making Library Changes**:
+#### Library Branches
 
-    For v1.0.x (Customer Service):
+Each shared library maintains version-specific branches:
+
+**Core Commerce Library**
+
+-   `core-commerce-customer-main` (v1.2.0) - Used by Customer Service
+-   `core-commerce-order-main` (v1.9.2) - Used by Order Service
+
+### Parallel Development Workflow
+
+Our architecture enables multiple teams to work independently:
+
+1. **Service Independence**
+
+    - Customer and Order services have separate AWS pipelines
+    - Services can be deployed independently
+    - Each service has its own buildspec.yml
+
+2. **Library Version Management**
+    - Services use different versions of shared libraries
+    - Version locking in package.json ensures stability
+    - AWS Artifact stores library versions
+
+Example package.json configuration:
+
+```json
+// customer-service/package.json
+{
+  "dependencies": {
+    "@ocs/core-commerce": "1.2.0"
+  }
+}
+
+// order-service/package.json
+{
+  "dependencies": {
+    "@ocs/core-commerce": "1.9.2"
+  }
+}
+```
+
+3. **Optional Dependencies**
+    - Services can opt-out of complex implementations
+    - Example: AWS-Kit can be excluded where not needed
+
+### AWS Pipeline Structure
+
+```mermaid
+graph TD
+    A[Customer Service] --> B[AWS Pipeline 1]
+    C[Order Service] --> D[AWS Pipeline 2]
+    E[Core Commerce Lib v1.2.0] --> F[AWS Artifact]
+    G[Core Commerce Lib v1.9.2] --> F
+```
+
+### Working with Library Versions
+
+1. **Development Flow**:
+
+    - Work on feature in service-specific library branch
+    - Build and test with target service
+    - Publish to AWS Artifact when ready
+    - Update service's package.json
+
+2. **Version Control**:
+
+    - Maximum two main branches per library
+    - Clear version tagging
+    - Regular cleanup of old versions
+
+3. **Making Library Changes**:
+
+    For Customer Service branch (v1.2.0):
 
     ```bash
-    # Switch to maintenance branch
-    cd libs/commerce-interface
-    git checkout maintenance/v1.0.x
+    # Switch to customer branch
+    cd app/libs/core-commerce
+    git checkout core-commerce-customer-main
 
     # Make changes
     # ... edit files ...
 
-    # Bump version (for bug fixes)
-    npm version patch
+    # Build and test
+    nx build core-commerce
+    nx test core-commerce
+
+    # Publish to AWS Artifact
+    npm publish --registry https://aws-artifact.your-region.amazonaws.com
 
     # Update customer service
     cd ../../services/customer
-    npm install @comcore/core-commerce@1.0.x
+    npm install @ocs/core-commerce@1.2.0 --registry https://aws-artifact.your-region.amazonaws.com
     ```
 
-    For v1.1.x (Order Service):
+    For Order Service branch (v1.9.2):
 
     ```bash
-    # Use main branch
-    cd libs/commerce-interface
-    git checkout main
+    # Switch to order branch
+    cd app/libs/core-commerce
+    git checkout core-commerce-order-main
 
     # Make changes
     # ... edit files ...
 
-    # Bump version
-    npm version minor  # for new features
-    # or
-    npm version major  # for breaking changes
+    # Build and test
+    nx build core-commerce
+    nx test core-commerce
+
+    # Publish to AWS Artifact
+    npm publish --registry https://aws-artifact.your-region.amazonaws.com
 
     # Update order service
     cd ../../services/order
-    npm install @comcore/core-commerce@1.1.x
+    npm install @ocs/core-commerce@1.9.2 --registry https://aws-artifact.your-region.amazonaws.com
     ```
 
 ### Development Guidelines

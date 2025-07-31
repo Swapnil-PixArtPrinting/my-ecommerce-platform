@@ -2,7 +2,6 @@ import { Controller, Get, Param } from '@nestjs/common';
 import { AppService } from './app.service';
 import { ConfigService } from '@comcore/common';
 import { CommerceService } from '@comcore/core-commerce';
-import { S3Service, DynamoDBService } from '@comcore/aws-kit';
 
 @Controller()
 export class AppController {
@@ -10,8 +9,6 @@ export class AppController {
 		private readonly appService: AppService,
 		private readonly configService: ConfigService,
 		private readonly commerceService: CommerceService,
-		private readonly s3Service: S3Service,
-		private readonly dynamoDBService: DynamoDBService,
 	) {}
 
 	@Get('order-info')

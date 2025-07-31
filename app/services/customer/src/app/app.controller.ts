@@ -1,87 +1,74 @@
-import { Controller, Post, Body, Get, Param } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, NotFoundException, Headers } from '@nestjs/common';
 import { AppService } from './app.service';
 import { RegisterData } from './interfaces';
-import { ConfigService } from '@comcore/common';
-import { CommerceService } from '@comcore/core-commerce';
-import { S3Service, DynamoDBService } from '@comcore/aws-kit';
+import { ConfigService, StoreIdentifier } from '@comcore/common';
+import { CommerceService, CommerceProviderType } from '@comcore/core-commerce';
 
 type RegisterCustomerDto = RegisterData;
 
-@Controller()
+@Controller('customers')
 export class AppController {
 	constructor(
 		private readonly appService: AppService,
 		private readonly configService: ConfigService,
 		private readonly commerceService: CommerceService,
-		private readonly s3Service: S3Service,
-		private readonly dynamoDBService: DynamoDBService,
 	) {}
 
 	@Post('register')
 	async register(@Body() registerData: RegisterCustomerDto) {
-		const storeConfig = this.configService.getStoreConfig();
 		const result = await this.appService.register({
 			...registerData,
 		});
-
-		// Store customer data in DynamoDB
-		await this.dynamoDBService.putItem('customers', {
-			id: { S: registerData.userId },
-			email: { S: registerData.email },
-			createdAt: { S: new Date().toISOString() },
-			store: { S: storeConfig.storeName },
-		});
-
 		return result;
 	}
 
-	@Post('customers/:id/documents')
+	@Post(':id/documents')
 	async uploadCustomerDocument(
 		@Param('id') customerId: string,
 		@Body() { document, type }: { document: Buffer; type: string },
 	) {
-		const key = `customers/${customerId}/documents/${type}-${Date.now()}.pdf`;
-		await this.s3Service.uploadFile('customer-documents', key, document, {
-			customerId,
-			documentType: type,
-		});
-
-		// Store document reference in DynamoDB
-		await this.dynamoDBService.updateItem(
-			'customers',
-			{ id: { S: customerId } },
-			'SET documents = list_append(if_not_exists(documents, :empty_list), :new_doc)',
-			{
-				':empty_list': { L: [] },
-				':new_doc': { L: [{ M: { key: { S: key }, type: { S: type } } }] },
-			},
-		);
-
-		return { key };
-	}
-
-	@Get('customers/:id/documents')
-	async getCustomerDocuments(@Param('id') customerId: string) {
-		const result = await this.dynamoDBService.getItem('customers', {
-			id: { S: customerId },
-		});
-
-		if (!result?.documents?.L) {
-			return { documents: [] };
+		// Verify customer exists before attempting document upload
+		const customer = await this.commerceService.getCustomerById(customerId);
+		if (!customer) {
+			throw new NotFoundException(`Customer with id ${customerId} not found`);
 		}
-
-		return {
-			documents: result.documents.L.map((doc: any) => ({
-				key: doc.M.key.S,
-				type: doc.M.type.S,
-			})),
-		};
+		// TODO: Implement document storage when AWS is configured
+		return { message: 'Document upload will be implemented when AWS is configured' };
 	}
 
-	@Get('store-info')
-	getStoreInfo() {
-		const storeConfig = this.configService.getStoreConfig();
-		const products = this.commerceService.getProducts();
+	@Get(':id/documents')
+	async getCustomerDocuments(@Param('id') customerId: string) {
+		// Verify customer exists before attempting to fetch documents
+		const customer = await this.commerceService.getCustomerById(customerId);
+		if (!customer) {
+			throw new NotFoundException(`Customer with id ${customerId} not found`);
+		}
+		// TODO: Implement document retrieval when AWS is configured
+		return { documents: [] };
+	}
+
+	@Get('email/:email')
+	async getCustomerByEmail(@Param('email') email: string) {
+		const customer = await this.commerceService.getCustomerByEmail(email);
+		if (!customer) {
+			throw new NotFoundException(`Customer with email ${email} not found`);
+		}
+		return customer;
+	}
+
+	@Get(':id')
+	async getCustomerById(@Param('id') id: string) {
+		const customer = await this.commerceService.getCustomerById(id);
+		if (!customer) {
+			throw new NotFoundException(`Customer with id ${id} not found`);
+		}
+		return customer;
+	}
+
+	@Get('store/info')
+	async getStoreInfo() {
+		const storeConfig = this.configService.getCurrentStore();
+		const products = await this.commerceService.getProducts();
 		return {
 			...storeConfig,
 			productsCount: products.length,

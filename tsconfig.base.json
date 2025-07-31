@@ -17,7 +17,8 @@
 		"paths": {
 			"@comcore/core-commerce": ["app/libs/core-commerce/src/index.ts"],
 			"@comcore/common": ["app/libs/common/src/index.ts"],
-			"@comcore/aws-kit": ["app/libs/aws-kit/src/index.ts"]
+			"@comcore/aws-kit": ["app/libs/aws-kit/src/index.ts"],
+			"@comcore/shared/*": ["app/shared/*"]
 		}
 	},
 	"exclude": ["node_modules", "tmp"]

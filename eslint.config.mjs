@@ -1,15 +1,39 @@
 import nx from '@nx/eslint-plugin';
+import typescript from '@typescript-eslint/eslint-plugin';
+import tsParser from '@typescript-eslint/parser';
 
 export default [
-	...nx.configs['flat/base'],
-	...nx.configs['flat/typescript'],
-	...nx.configs['flat/javascript'],
 	{
-		ignores: ['**/dist'],
+		ignores: ['**/node_modules/**', '**/dist/**'],
 	},
+	// JavaScript files configuration
 	{
-		files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+		files: ['app/**/*.js', 'app/**/*.jsx', 'app/**/*.cjs', 'app/**/*.mjs'],
+		plugins: {
+			'@nx': nx,
+		},
+		languageOptions: {
+			ecmaVersion: 'latest',
+			sourceType: 'module',
+		},
+	},
+	// TypeScript files configuration
+	{
+		files: ['app/**/*.ts', 'app/**/*.tsx', 'app/**/*.cts', 'app/**/*.mts'],
+		plugins: {
+			'@nx': nx,
+			'@typescript-eslint': typescript,
+		},
+		languageOptions: {
+			parser: tsParser,
+			parserOptions: {
+				project: ['./tsconfig.base.json', './app/**/tsconfig.json'],
+				ecmaVersion: 'latest',
+				sourceType: 'module',
+			},
+		},
 		rules: {
+			// Nx specific rules
 			'@nx/enforce-module-boundaries': [
 				'error',
 				{
@@ -23,24 +47,9 @@ export default [
 					],
 				},
 			],
-		},
-	},
-	{
-		files: [
-			'**/*.ts',
-			'**/*.tsx',
-			'**/*.cts',
-			'**/*.mts',
-			'**/*.js',
-			'**/*.jsx',
-			'**/*.cjs',
-			'**/*.mjs',
-		],
-		// Code style and formatting rules
-		rules: {
+			// Code style and formatting rules
 			indent: ['error', 'tab'],
 			'no-mixed-spaces-and-tabs': 'error',
-			'@typescript-eslint/type-annotation-spacing': 'error',
 			'max-len': ['error', { code: 100, tabWidth: 2 }],
 			semi: ['error', 'always'],
 			quotes: ['error', 'single'],

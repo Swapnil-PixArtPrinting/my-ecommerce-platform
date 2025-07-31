@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { IsEmail, IsString, MinLength } from 'class-validator';
-import { hashPassword, generateToken, sanitizeInput } from '../../../../shared/security';
-import { validateAndThrow } from '../../../../shared/validation';
-import { createLogMessage, formatLogMessage } from '../../../../shared/logging';
-import { ApiResponse } from '../../../../shared/types';
+import { hashPassword, generateToken, sanitizeInput } from '@comcore/shared/security';
+import { validateAndThrow } from '@comcore/shared/validation';
+import { createLogMessage, formatLogMessage } from '@comcore/shared/logging';
+import { ApiResponse } from '@comcore/shared/types';
 import type { Customer } from '@comcore/core-commerce';
 import { CommerceService } from '@comcore/core-commerce';
 

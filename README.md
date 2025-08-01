@@ -1,421 +1,437 @@
-# My E-commerce Platform
+# E-Commerce Platform
 
-A modern microservices-based e-commerce platform built with NestJS and Nx.
+This platform provides a flexible e-commerce solution that can integrate with multiple commerce providers while maintaining a consistent API interface. Built using a microservices architecture, it ensures scalability, maintainability, and provider-agnostic operations.
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+## Key Features
+
+-   🏗️ Microservices Architecture
+-   🔌 Multi-Provider Support
+-   🔄 Data Normalization Layer
+-   ☁️ Cloud-Native (AWS)
+-   📦 Monorepo Structure (Nx)
+-   🔧 TypeScript/Node.js Stack
+
+## High-Level Design
+
+```mermaid
+graph TB
+
+    %% --- Shared Libraries Section ---
+    subgraph SharedLibsBg[" "]
+        style SharedLibsBg fill:#1E2B38,stroke:#4FC3F7,stroke-width:2px,color:#E0F7FA
+        SharedLibs["🔗 Shared Libraries"]
+        Core["Core Commerce (lib)"]
+        AWSLib["AWS Kit (lib)"]
+        Common["Common (lib), Ex: Config details"]
+        SharedLibs --> Core
+        SharedLibs --> AWSLib
+        SharedLibs --> Common
+    end
+
+    %% --- Shared Resources Section ---
+    subgraph SharedResBg[" "]
+        style SharedResBg fill:#263238,stroke:#81D4FA,stroke-width:2px,color:#E0F2F1
+        SharedRes["📦 Shared Resources"]
+        Logging["📝 Logging Utilities"]
+        Types["🧾 Type Definitions"]
+        Etc["Etc.."]
+        SharedRes --> Logging
+        SharedRes --> Types
+        SharedRes --> Etc
+    end
+
+    %% --- Client Section ---
+    subgraph ClientSection["Client Applications"]
+        style ClientSection fill:#212121,stroke:#FFD54F,stroke-width:2px,color:#FFF8E1
+        Client["Client App"]
+    end
+
+    %% --- Microservices Section ---
+    subgraph MicroservicesSection["Microservices"]
+        style MicroservicesSection fill:#263238,stroke:#FFB74D,stroke-width:2px,color:#FFF3E0
+        Customer["Customer Service"]
+        Order["Order Service"]
+    end
+
+    %% --- Commerce Providers Section ---
+    subgraph Providers["Commerce Providers"]
+        style Providers fill:#311B92,stroke:#CE93D8,stroke-width:2px,color:#F3E5F5
+        CT["CommerceTools"]
+        OC["OneCommerce"]
+    end
+
+    %% --- AWS Services Section ---
+    subgraph AWS["AWS Services"]
+        style AWS fill:#1A237E,stroke:#4FC3F7,stroke-width:2px,color:#E1F5FE
+        S3["S3"]
+        DynamoDB["DynamoDB"]
+    end
+
+    %% --- Arrows / Connections ---
+    Client --> Customer
+    Client --> Order
+
+    Customer --> SharedLibs
+    Order --> SharedLibs
+    Customer --> SharedRes
+    Order --> SharedRes
+
+    Core --> CT
+    Core --> OC
+
+    AWSLib --> S3
+    AWSLib --> DynamoDB
+
+
+```
+
+## Architecture Components
+
+### Microservices
+
+-   **Customer Service**: Manages customer data and operations
+-   **Order Service**: Handles order processing and management
+
+### Core Libraries
+
+1. **Core Commerce**
+
+    - Provider-agnostic commerce operations
+    - Data normalization layer
+    - Factory pattern for provider instantiation
+    - Standardized interfaces
+
+2. **AWS Kit**
+
+    - S3 service integration
+    - DynamoDB service integration
+    - AWS utility functions
+
+3. **Common**
+    - Shared configurations
+    - Common interfaces
+    - Utility functions
+
+### Shared Resources
+
+-   Logging utilities
+-   Pagination helpers
+-   Security functions
+-   Type definitions
+-   Validation helpers
+
+## Technical Stack
+
+-   **Framework**: NestJS
+-   **Language**: TypeScript
+-   **Package Management**: npm
+-   **Monorepo Tool**: Nx
+-   **Cloud Provider**: AWS
+-   **Build Tool**: Webpack
+-   **Linting**: ESLint
 
 ## Project Structure
 
 ```
-my-ecommerce-platform/
-├── administration/         # AWS Infrastructure
-├── app/
-│   ├── libs/              # Shared libraries
-│   │   ├── aws-kit/      # AWS integration services
-│   │   ├── common/       # Common utilities and configuration
-│   │   └── core-commerce/# Core commerce interfaces and services
-│   ├── services/         # Microservices
-│   │   ├── customer/     # Customer-facing service
-│   │   └── order/       # Order management service
-│   └── shared/          # Shared utilities
-└── docs/                # Project documentation
+app/
+├── libs/                    # Shared libraries
+│   ├── aws-kit/            # AWS integration
+│   ├── common/             # Common utilities
+│   └── core-commerce/      # Core commerce logic
+├── services/               # Microservices
+│   ├── customer/           # Customer service
+│   └── order/             # Order service
+└── shared/                # Shared utilities
 ```
 
-## Services
+## Version Management and Development Strategy
 
--   **Customer Service**: Handles customer registration and store information (Port 3001)
--   **Order Service**: Manages order processing and product information (Port 3000)
+#### Version Strategy
 
-## Shared Libraries
+-   Each shared library (core-commerce, aws-kit, common) follows semantic versioning (MAJOR.MINOR.PATCH)
+-   Only two production versions of each library are maintained:
+    -   Current Version (N): Used by Customer Service
+    -   Legacy Version (N-1): Used by Order Service
 
-### Core Commerce Library
+#### Version Compatibility Matrix Example
 
-Manages product interfaces and shared commerce services.
-
--   Currently maintains two active versions:
-    -   v1.2.0: Used by Customer Service
-    -   v1.9.2: Used by Order Service (includes enhanced features)
-
-### Config Library
-
-Handles shared configuration across services.
-
-## Development
-
-### Initial Setup
-
-```bash
-# Install dependencies
-npm install
-
-# Build all projects
-nx run-many --target=build --all
+```
+┌─────────────────┬────────────────┬────────────────┐
+│    Service      │ core-commerce  │    aws-kit     │
+├─────────────────┼────────────────┼────────────────┤
+│ Customer (Prod) │    v2.0.0      │    v1.5.0      │
+│ Order (Prod)    │    v1.8.0      │    v1.4.0      │
+└─────────────────┴────────────────┴────────────────┘
 ```
 
-### Development Mode
+### Development Workflows
 
-```bash
-# Start all services and watch library changes
-npm run dev
-
-# Start specific service with library watch mode
-npm run dev:customer  # For customer service
-npm run dev:order    # For order service
-
-# Watch only the library
-npm run watch:lib
-```
-
-### Debugging
-
-You can debug the services and library code using your preferred IDE:
-
-1. **Using Node.js Inspector**:
-
-    ```bash
-    # Start service with inspector
-    NODE_OPTIONS="--inspect" npm run dev:customer
-    ```
-
-    Then connect using your IDE's debugger or Chrome DevTools (chrome://inspect)
-
-2. **IDE Setup**:
-    - Set Node parameters: `--inspect`
-    - JavaScript file: `node_modules/.bin/nx`
-    - Application parameters: `serve services-customer`
-    - Working directory: Project root
-    - Before launch: Run `npm run watch:lib`
-
-## Team Collaboration Guide
-
-### Branching Strategy
-
-We follow a specialized branching strategy to manage multiple versions of libraries and services:
-
-#### Service Branches
-
--   Each service has its own main branch:
-    -   `customer-service-main`
-    -   `order-service-main`
-
-#### Library Branches
-
-Each shared library maintains version-specific branches:
-
-**Core Commerce Library**
-
--   `core-commerce-customer-main` (v1.2.0) - Used by Customer Service
--   `core-commerce-order-main` (v1.9.2) - Used by Order Service
-
-### Parallel Development Workflow
-
-Our architecture enables multiple teams to work independently:
-
-1. **Service Independence**
-
-    - Customer and Order services have separate AWS pipelines
-    - Services can be deployed independently
-    - Each service has its own buildspec.yml
-
-2. **Library Version Management**
-    - Services use different versions of shared libraries
-    - Version locking in package.json ensures stability
-    - AWS Artifact stores library versions
-
-Example package.json configuration:
-
-```json
-// customer-service/package.json
-{
-  "dependencies": {
-    "@ocs/core-commerce": "1.2.0"
-  }
-}
-
-// order-service/package.json
-{
-  "dependencies": {
-    "@ocs/core-commerce": "1.9.2"
-  }
-}
-```
-
-3. **Optional Dependencies**
-    - Services can opt-out of complex implementations
-    - Example: AWS-Kit can be excluded where not needed
-
-### AWS Pipeline Structure
+#### Feature/Fix in Library + Service Together (Single PR)
 
 ```mermaid
-graph TD
-    A[Customer Service] --> B[AWS Pipeline 1]
-    C[Order Service] --> D[AWS Pipeline 2]
-    E[Core Commerce Lib v1.2.0] --> F[AWS Artifact]
-    G[Core Commerce Lib v1.9.2] --> F
+
+flowchart TD
+  subgraph Dev[👨 Developer Workflow]
+    A1["Create branch from main
+    ─────────────
+    $ git checkout main && git pull
+    $ git checkout -b feat/new-discount-rule"] -->
+
+    A2["Fix bug or add feature in core-commerce
+    ─────────────
+    Edit files in libs/core-commerce, bump version:
+    $ npm version patch"] -->
+
+    A3["Update customer service to use new version
+    ─────────────
+    In package.json:
+    core-commerce\@2.1.3"] -->
+
+    A4["Commit & push all changes
+    ─────────────
+    $ git add . && git commit -m 'feat: use core-commerce\@2.1.3'
+    $ git push origin feat/new-discount-rule"] -->
+
+    A5["Raise single PR for both lib + service
+    ─────────────
+    Use GitHub or GitLab UI"]
+  end
+
+  subgraph CI[⚙️ CI/CD Pipeline]
+    B1["Detect changes in libs/core-commerce/**
+    → Publish to AWS CodeArtifact"] -->
+
+    B2["core-commerce\@2.1.3 available for install"]
+
+    B3["Detect changes in services/customer/**
+    → Trigger customer-service pipeline"] -->
+
+    B4["Build, test, and deploy customer-service"]
+  end
+
+  A5 --> B1
+  B1 --> B2
+  A5 --> B3
+  B3 --> B4
+
+
 ```
 
-### Working with Library Versions
+#### 🛠 Feature or Bug Fix in Order/Customer Service Only
 
-1. **Development Flow**:
+```mermaid
 
-    - Work on feature in service-specific library branch
-    - Build and test with target service
-    - Publish to AWS Artifact when ready
-    - Update service's package.json
+flowchart TD
+  subgraph Dev[👨‍💻 Developer Workflow]
+    A1["Create branch from main
+    ─────────────
+    $ git checkout main && git pull
+    $ git checkout -b fix/order-cancel-bug"] -->
 
-2. **Version Control**:
+    A2["Fix bug or add feature in service code
+    ─────────────
+    Edit files under services/order"] -->
 
-    - Maximum two main branches per library
-    - Clear version tagging
-    - Regular cleanup of old versions
+    A3["Test and run locally
+    ─────────────
+    $ nx serve order-service"] -->
 
-3. **Making Library Changes**:
+    A4["Commit & push changes
+    ─────────────
+    $ git add . && git commit -m 'fix: cancel bug in order-service'
+    $ git push origin fix/order-cancel-bug"] -->
 
-    For Customer Service branch (v1.2.0):
+    A5["Raise PR to main
+    ─────────────
+    Use GitHub/GitLab UI"]
+  end
 
-    ```bash
-    # Switch to customer branch
-    cd app/libs/core-commerce
-    git checkout core-commerce-customer-main
+  subgraph CI[⚙️ CI/CD Pipeline]
+    B1["Detect changes in services/order/**"] -->
+    B2["Trigger order-service pipeline → Build & Deploy"]
+  end
 
-    # Make changes
-    # ... edit files ...
+  A5 --> B1
+  B1 --> B2
 
-    # Build and test
-    nx build core-commerce
-    nx test core-commerce
 
-    # Publish to AWS Artifact
-    npm publish --registry https://aws-artifact.your-region.amazonaws.com
-
-    # Update customer service
-    cd ../../services/customer
-    npm install @ocs/core-commerce@1.2.0 --registry https://aws-artifact.your-region.amazonaws.com
-    ```
-
-    For Order Service branch (v1.9.2):
-
-    ```bash
-    # Switch to order branch
-    cd app/libs/core-commerce
-    git checkout core-commerce-order-main
-
-    # Make changes
-    # ... edit files ...
-
-    # Build and test
-    nx build core-commerce
-    nx test core-commerce
-
-    # Publish to AWS Artifact
-    npm publish --registry https://aws-artifact.your-region.amazonaws.com
-
-    # Update order service
-    cd ../../services/order
-    npm install @ocs/core-commerce@1.9.2 --registry https://aws-artifact.your-region.amazonaws.com
-    ```
-
-### Development Guidelines
-
-1. **Service Development**:
-
-    - No branch switching needed for normal service development
-    - Services always use their specified library versions
-
-2. **Library Development**:
-
-    - Use maintenance/v1.0.x branch for customer-service compatible changes
-    - Use main branch for order-service features
-    - Always bump version after changes
-    - Tag releases appropriately
-
-3. **Version Control**:
-    - main branch: Latest features (v1.1.x)
-    - maintenance/v1.0.x: Stable version for customer-service
-    - Tag all releases
-
-## Testing
-
-```bash
-# Run all tests
-nx run-many --target=test --all
-
-# Test specific project
-nx test services-customer
-nx test services-order
 ```
 
-## API Endpoints
+#### Feature Development in library
 
-### Customer Service (Port 3001)
+```mermaid
 
--   POST /register - Customer registration
--   GET /store-info - Get store information
+flowchart TB
 
-### Order Service (Port 3000)
+  subgraph DevFlow["🧑‍💻 Dev Flow"]
+    A1["Start"] --> A2{"Target Version?"}
+    A2 -- "Current (N)" --> B1["Create feature branch from main"]
+    A2 -- "Legacy (N-1)" --> B2["Create feature branch from release/v(N-1).x"]
 
--   GET /order-info - Get order information
--   GET /product/:id - Get product details
+    B1 --> C1["Develop Feature in core-commerce"]
+    B2 --> C2["Develop Feature in core-commerce"]
 
-## Version History
+    C1 --> D1{"Breaking Change?"}
+    C2 --> D2{"Breaking Change?"}
 
-### Commerce Interface Library
+    D1 -- "Yes" --> E1["Run: npm version major"]
+    D1 -- "No" --> F1["Run: npm version minor"]
 
--   v1.0.1: Bug fixes for customer service (includes stock filtering)
--   v1.1.0: Added category support for products
+    D2 -- "Yes" --> E2["Run: npm version major"]
+    D2 -- "No" --> F2["Run: npm version minor"]
 
-## Contributing
+    E1 --> G1["Update Customer Service"]
+    F1 --> G1
+    E2 --> G2["Update Order Service"]
+    F2 --> G2
 
-1. For bug fixes in v1.0.x:
+    G1 --> H1["Test Customer Service Locally"]
+    G2 --> H2["Test Order Service Locally"]
 
-    - Create branch from maintenance/v1.0.x
-    - Make changes and test
-    - Create PR against maintenance/v1.0.x
+    H1 --> I1["Commit + Push"]
+    H2 --> I2["Commit + Push"]
 
-2. For new features:
-    - Create branch from main
-    - Make changes and test
-    - Create PR against main
+    I1 --> J1["Raise PR (lib + customer service)"]
+    I2 --> J2["Raise PR (lib + order service)"]
+  end
 
-## AWS Infrastructure
+  subgraph CICD["⚙️ CI/CD"]
+    J1 --> K1["CI: Publish lib to CodeArtifact"]
+    J1 --> K2["CI: Deploy Customer Service"]
 
-The project uses AWS services for CI/CD pipeline and artifact management.
+    J2 --> K3["CI: Publish lib to CodeArtifact"]
+    J2 --> K4["CI: Deploy Order Service"]
+  end
 
-### AWS Services Used
 
--   **AWS CodePipeline**: Manages the CI/CD pipeline for services
--   **AWS CodeBuild**: Handles build and test processes
--   **AWS CodeArtifact**: Stores and manages library packages
--   **AWS S3**: Stores pipeline artifacts
--   **AWS CloudFormation**: Manages infrastructure as code
+```
 
-### Infrastructure Setup
+#### 2. Bug Fix in library
 
-1. Configure AWS CLI:
+```mermaid
 
-    ```bash
-    aws configure
-    ```
+flowchart TB
 
-2. Deploy infrastructure:
 
-    ```bash
-    aws cloudformation create-stack \
-      --stack-name ocs \
-      --template-body file://infrastructure/cloudformation.yml \
-      --capabilities CAPABILITY_IAM
-    ```
+  subgraph BugFixDecision["🐞 Bug Fix Decision"]
+    A[Bug Reported] --> B{Which Version Affected?}
+    B -- Current (N) --> C[Fix directly in main branch]
+    B -- Legacy (N-1) --> D[Create hotfix branch]
+  end
 
-3. Configure CodeArtifact:
+  subgraph FixDeploy["🔧 Fix & Deploy"]
+    C --> E[Run tests and bump patch version]
+    E --> F[Commit, Push, Raise PR]
 
-    ```bash
-    # Login to CodeArtifact
-    aws codeartifact login \
-      --tool npm \
-      --repository my-ecommerce-artifacts \
-      --domain ocs
+    D --> G[Fix and bump patch version]
+    G --> H[Commit, Push, Raise PR]
+    H --> I[Deploy to Order Service]
+    G --> J[Cherry-pick fix to main]
+  end
 
-    # Set environment variables
-    export AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-    export AWS_REGION=$(aws configure get region)
-    ```
+  subgraph CICD["⚙️ CI/CD"]
+    F --> K[CI: Publish to CodeArtifact]
+    F --> L[CI: Deploy Customer Service]
 
-### Library Package Management
+    I --> M[CI: Deploy Order Service]
+    J --> N[Ensure fix merged to main]
+  end
 
-Library packages are published to AWS CodeArtifact:
 
-1. **Publishing Libraries**:
+```
 
-    ```bash
-    cd libs/commerce-interface
-    npm run publish:artifact
-    ```
+#### ✅ Local Dev + Prod Debugging Strategy
 
-2. **Installing from CodeArtifact**:
+```mermaid
 
-    ```bash
-    # For customer service (v1.0.x)
-    cd services/customer
-    npm install @comcore/core-commerce@1.0.x
+flowchart TD
+  subgraph "🛠 Local Feature or Bug Development"
 
-    # For order service (v1.1.x)
-    cd services/order
-    npm install @comcore/core-commerce@1.1.x
-    ```
+    A1["Start from main branch
+    ─────────────
+    $ git checkout main && git pull"] -->
 
-## Deployment
+    A2["Create feature/hotfix branch
+    ─────────────
+    $ git checkout -b feat/add-customer-discount"] -->
 
-Services are deployed through AWS CodePipeline:
+    A3["Edit shared lib (e.g. core-commerce)
+    ─────────────
+    Update TS files, add tests"] -->
 
-1. **Automated Deployment**:
+    A4["Bump version
+    ─────────────
+    $ cd libs/core-commerce && npm version patch"] -->
 
-    - Push to `main` branch triggers the pipeline
-    - Pipeline builds, tests, and deploys services
-    - Library changes are published to CodeArtifact
+    A5["Update service package.json to new lib version
+    ─────────────
+    e.g. core-commerce\@2.1.2"] -->
 
-2. **Manual Build (Local)**:
+    A6["Run & test service locally
+    ─────────────
+    $ nx serve order-service"] -->
 
-    ```bash
-    # Build for production
-    nx build services-customer --prod
-    nx build services-order --prod
-    ```
+    A7{"Need lib debugging?"}
+    A7 -- "Yes" --> A8["Link lib to service
+    ─────────────
+    $ npm link && cd service && npm link core-commerce"]
+    A7 -- "No" --> A9["Use Nx incremental builds
+    ─────────────
+    $ nx run-many --target=build --projects=core-commerce,order-service"]
 
-3. **Pipeline Status**:
-    - Check pipeline status in AWS Console
-    - View build logs in CodeBuild
-    - Monitor deployments in CloudWatch
+    A8 --> A10["Run service with debugger
+    ─────────────
+    Use VSCode launch config or --inspect"]
+    A9 --> A10
 
-## Troubleshooting
+    A10 --> A11["Commit & push all changes
+    ─────────────
+    $ git add . && git commit -m 'feat: use core-commerce\@2.1.2' && git push"]
 
-### Common Issues
+    A11 --> A12["Raise PR → CI builds, publishes lib, deploys service
+    ─────────────
+    Use GitHub PR, pipelines run"]
+  end
 
-1. **Version Mismatch**:
+  subgraph "🐞 Debugging a Production Issue Locally"
 
-    - Check package.json in each service
-    - Verify correct branch for library changes
-    - Ensure proper version bumping
-    - Verify CodeArtifact has the correct versions
+    P1["Check prod version of lib + service
+    ─────────────
+    From deployed logs or package-lock.json"] -->
 
-2. **Build Issues**:
+    P2["Create debug branch from main
+    ─────────────
+    $ git checkout -b debug/prod-crash"] -->
 
-    - Clean build files: `nx clean`
-    - Rebuild: `nx run-many --target=build --all`
-    - Check CodeBuild logs for build failures
+    P3["Install same core-commerce version as prod
+    ─────────────
+    $ npm install core-commerce\@2.1.0"] -->
 
-3. **AWS Access Issues**:
+    P4["Simulate prod conditions
+    ─────────────
+    Load .env, mock data, config"] -->
 
-    - Verify AWS credentials are configured
-    - Check IAM roles and permissions
-    - Ensure CodeArtifact login is current
-    - Verify environment variables are set
+    P5{"Bug in library?"}
+    P5 -- "Yes" --> P6["Patch lib locally
+    ─────────────
+    Modify code in libs/core-commerce"]
+    P5 -- "No" --> P8["Fix bug in service directly
+    ─────────────
+    Modify only service code"]
 
-4. **Pipeline Issues**:
-    - Check CloudWatch logs for errors
-    - Verify buildspec.yml files are correct
-    - Ensure source code is properly pushed
-    - Check S3 bucket permissions
+    P6 --> P7["Link patched lib to service
+    ─────────────
+    $ npm link core-commerce"]
 
-## Tools and Extensions
+    P7 --> P9["Test and debug service
+    ─────────────
+    $ nx serve order-service"]
+    P8 --> P9
 
-### Required Tools
+    P9 --> P10["Confirm fix → bump version → create PR
+    ─────────────
+    $ npm version patch && git push && raise PR"]
+  end
 
--   Node.js 16+
--   npm 7+
--   Git
--   AWS CLI v2+
--   AWS CDK (optional, for infrastructure development)
 
-### Recommended IDE Features
-
--   TypeScript support
--   ESLint integration
--   Prettier integration
--   Node.js debugging capabilities
--   Nx Console (if available for your IDE)
-
-## Additional Information
-
-For questions or issues, please contact the team lead.
-
-For more detailed technical documentation, see the docs folder in each service.
+```

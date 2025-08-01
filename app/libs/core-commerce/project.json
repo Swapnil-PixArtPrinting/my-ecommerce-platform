@@ -1,7 +1,7 @@
 {
 	"name": "core-commerce",
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
-	"sourceRoot": "app/libs/corecommerce/src",
+	"sourceRoot": "app/libs/core-commerce/src",
 	"projectType": "library",
 	"tags": [],
 	"targets": {
@@ -9,10 +9,10 @@
 			"executor": "@nx/js:tsc",
 			"outputs": ["{options.outputPath}"],
 			"options": {
-				"outputPath": "dist/libs/corecommerce",
-				"main": "app/libs/corecommerce/src/index.ts",
-				"tsConfig": "app/libs/corecommerce/tsconfig.lib.json",
-				"assets": ["app/libs/corecommerce/*.md"]
+				"outputPath": "dist/libs/core-commerce",
+				"main": "app/libs/core-commerce/src/index.ts",
+				"tsConfig": "app/libs/core-commerce/tsconfig.lib.json",
+				"assets": ["app/libs/core-commerce/*.md"]
 			},
 			"configurations": {
 				"production": {
@@ -25,9 +25,9 @@
 		"watch": {
 			"executor": "@nx/js:tsc",
 			"options": {
-				"outputPath": "dist/libs/commerce-interface",
-				"main": "libs/commerce-interface/src/index.ts",
-				"tsConfig": "libs/commerce-interface/tsconfig.lib.json",
+				"outputPath": "dist/libs/core-commerce",
+				"main": "app/libs/core-commerce/src/index.ts",
+				"tsConfig": "app/libs/core-commerce/tsconfig.lib.json",
 				"assets": ["libs/commerce-interface/*.md"],
 				"watch": true
 			}

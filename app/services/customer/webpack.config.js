@@ -17,10 +17,17 @@ module.exports = {
 			compiler: 'tsc',
 			main: './src/main.ts',
 			tsConfig: './tsconfig.app.json',
-			assets: ['./src/assets'],
+			assets: [
+				{
+					input: './src/assets',
+					output: './assets',
+					glob: '**/*',
+				},
+			],
 			optimization: false,
 			outputHashing: 'none',
 			generatePackageJson: true,
+			sourceRoot: 'services/customer/src',
 			// Do not watch library changes for customer service
 			watchPattern: ['!../libs/**/*'],
 		}),

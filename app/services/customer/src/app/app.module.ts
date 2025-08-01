@@ -3,7 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { CommerceInterfaceModule } from '@comcore/core-commerce';
-import { CommonConfigModule } from '@comcore/common';
+import { ConfigModule as CommonConfig } from '@comcore/common';
 import commerceConfig from '../config/commerce.config';
 import { StoreInitializationMiddleware } from './middleware/store-initialization.middleware';
 
@@ -13,14 +13,10 @@ import { StoreInitializationMiddleware } from './middleware/store-initialization
 			load: [commerceConfig],
 			isGlobal: true,
 		}),
-		CommerceInterfaceModule.forRootAsync({
-			useFactory: (config) => ({
-				provider: config.provider,
-				providerConfig: config.config[config.provider],
-			}),
-			inject: ['commerce'],
+		CommerceInterfaceModule.forRoot({
+			provider: process.env.COMMERCE_PROVIDER || 'commercetools',
+			providerConfig: commerceConfig(),
 		}),
-		CommonConfigModule,
 	],
 	controllers: [AppController],
 	providers: [AppService],

@@ -6,6 +6,6 @@
 		"@nestjs/common": "^10.0.0",
 		"@nestjs/core": "^10.0.0",
 		"@comcore/common": "1.0.0",
-		"@comcore/corecommerce": "1.0.1"
+		"@comcore/core-commerce": "workspace:*"
 	}
 }

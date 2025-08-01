@@ -6,6 +6,6 @@
 		"@nestjs/common": "^10.0.0",
 		"@nestjs/core": "^10.0.0",
 		"@comcore/common": "1.0.0",
-		"@comcore/core-commerce": "1.0.0"
+		"@comcore/core-commerce": "file:./comcore-core-commerce-1.8.2.tgz"
 	}
 }

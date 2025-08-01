@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsString, MinLength, IsOptional } from 'class-validator';
 import { hashPassword, generateToken, sanitizeInput } from '@comcore/shared/security';
 import { validateAndThrow } from '@comcore/shared/validation';
 import { createLogMessage, formatLogMessage } from '@comcore/shared/logging';
@@ -15,6 +15,7 @@ export class RegisterData {
 	@MinLength(8)
 	password: string;
 
+	@IsOptional()
 	@IsString()
 	storeName?: string;
 }
@@ -23,8 +24,15 @@ export class RegisterData {
 export class AppService {
 	constructor(private readonly commerceService: CommerceService) {}
 
-	async register(data: RegisterData): Promise<ApiResponse<{ token: string }>> {
+	async register(rawData: Partial<RegisterData>): Promise<ApiResponse<{ token: string }>> {
 		try {
+			// Create RegisterData instance for validation
+			const data = new RegisterData();
+			data.email = rawData.email;
+			data.password = rawData.password;
+			if (rawData.storeName) {
+				data.storeName = rawData.storeName;
+			}
 			// Validate input
 			await validateAndThrow(data);
 

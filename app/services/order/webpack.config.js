@@ -7,8 +7,8 @@ module.exports = {
 	},
 	resolve: {
 		alias: {
-			'@comcore/common': '@comcore/common/order',
-			'@comcore/core-commerce': '@comcore/core-commerce/order',
+			'@comcore/common': '@comcore/common',
+			'@comcore/core-commerce': '@comcore/core-commerce',
 		},
 	},
 	plugins: [
@@ -17,7 +17,13 @@ module.exports = {
 			compiler: 'tsc',
 			main: './src/main.ts',
 			tsConfig: './tsconfig.app.json',
-			assets: ['./src/assets'],
+			assets: [
+				{
+					input: './src/assets',
+					output: './assets',
+					glob: '**/*',
+				},
+			],
 			optimization: false,
 			outputHashing: 'none',
 			generatePackageJson: true,

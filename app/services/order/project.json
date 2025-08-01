@@ -23,15 +23,15 @@
 			"defaultConfiguration": "development",
 			"dependsOn": ["build"],
 			"options": {
-				"buildTarget": "order-service:build",
-				"runBuildTargetDependencies": false
+				"buildTarget": "services-order:build",
+				"runBuildTargetDependencies": true
 			},
 			"configurations": {
 				"development": {
-					"buildTarget": "order-service:build:development"
+					"buildTarget": "services-order:build:development"
 				},
 				"production": {
-					"buildTarget": "order-service:build:production"
+					"buildTarget": "services-order:build:production"
 				}
 			}
 		}

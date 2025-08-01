@@ -13,6 +13,7 @@ import { StoreInitializationMiddleware } from './middleware/store-initialization
 			load: [commerceConfig],
 			isGlobal: true,
 		}),
+		CommonConfig,
 		CommerceInterfaceModule.forRoot({
 			provider: process.env.COMMERCE_PROVIDER || 'commercetools',
 			providerConfig: commerceConfig(),

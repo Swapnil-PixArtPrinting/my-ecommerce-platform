@@ -1,7 +1,10 @@
 import { Controller, Get, Param } from '@nestjs/common';
 import { AppService } from './app.service';
-import { ConfigService } from '@comcore/common';
+import { ConfigService, StoreConfig } from '@comcore/common';
 import { CommerceService } from '@comcore/core-commerce';
+import { StoreInitializationMiddleware } from './middleware/store-initialization.middleware';
+import { ApiResponse } from '@comcore/shared/types';
+import { createLogMessage, formatLogMessage } from '@comcore/shared/logging';
 
 @Controller()
 export class AppController {
@@ -12,38 +15,114 @@ export class AppController {
 	) {}
 
 	@Get('order-info')
-	getOrderInfo() {
-		const config = this.configService.getStoreConfig();
-		return {
-			...this.appService.getOrderInfo(),
-			currency: config.currency,
-		};
+	async getOrderInfo() {
+		try {
+			const storeConfig = this.configService.getCurrentStore();
+			const orderInfo = await this.appService.getOrderInfo();
+
+			console.log(
+				formatLogMessage(
+					createLogMessage('info', 'Order info fetched successfully', 'OrderInfo'),
+				),
+			);
+
+			return ApiResponse.success({
+				orderInfo: {
+					...orderInfo,
+					storeId: storeConfig.storeId,
+					brandId: storeConfig.brandId,
+					region: storeConfig.region,
+					currency: storeConfig.config.currency || 'GBP',
+				},
+			});
+		} catch (error) {
+			console.error(
+				formatLogMessage(
+					createLogMessage(
+						'error',
+						`Error fetching order info: ${error.message}`,
+						'OrderInfo',
+					),
+				),
+			);
+			return ApiResponse.error(
+				error instanceof Error ? error.message : 'Failed to fetch order info',
+			);
+		}
 	}
 
 	@Get('product/:id')
-	getProduct(@Param('id') id: string) {
-		const product = this.commerceService.getProduct(id);
-		const config = this.configService.getStoreConfig();
+	async getProduct(@Param('id') id: string) {
+		try {
+			const product = await this.commerceService.getProduct(id);
+			const storeConfig = this.configService.getCurrentStore();
 
-		if (!product) {
-			return { message: 'Product not found' };
+			if (!product) {
+				return ApiResponse.error('Product not found');
+			}
+
+			const storeCurrency = storeConfig.config?.currency || 'GBP';
+			return ApiResponse.success({
+				product: {
+					...product,
+					currency: storeCurrency,
+					storeId: storeConfig.storeId,
+					brandId: storeConfig.brandId,
+				},
+			});
+		} catch (error) {
+			console.error(
+				formatLogMessage(
+					createLogMessage(
+						'error',
+						`Error fetching product: ${error.message}`,
+						'ProductLookup',
+					),
+				),
+			);
+			return ApiResponse.error(
+				error instanceof Error ? error.message : 'Failed to fetch product',
+			);
 		}
-
-		return {
-			...product,
-			currency: config.currency,
-		};
 	}
 
 	@Get('products')
-	getProducts() {
-		const products = this.commerceService.getProducts();
-		const config = this.configService.getStoreConfig();
+	async getProducts() {
+		try {
+			const products = await this.commerceService.getProducts();
+			const storeConfig = this.configService.getCurrentStore();
 
-		return {
-			products,
-			currency: config.currency,
-			storeName: config.storeName,
-		};
+			console.log(
+				formatLogMessage(
+					createLogMessage('info', `Fetched ${products.length} products`, 'ProductList'),
+				),
+			);
+
+			const storeCurrency = storeConfig.config?.currency || 'GBP';
+			return ApiResponse.success({
+				products: products.map((p) => ({
+					...p,
+					currency: storeCurrency,
+				})),
+				storeInfo: {
+					storeId: storeConfig.storeId,
+					brandId: storeConfig.brandId,
+					region: storeConfig.region,
+				},
+			});
+		} catch (error) {
+			console.error(
+				formatLogMessage(
+					createLogMessage(
+						'error',
+						`Error fetching products: ${error.message}`,
+						'ProductList',
+					),
+				),
+			);
+			return ApiResponse.error(
+				error instanceof Error ? error.message : 'Failed to fetch products',
+			);
+		}
 	}
 }

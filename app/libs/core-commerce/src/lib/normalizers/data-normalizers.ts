@@ -15,13 +15,14 @@ export abstract class ProductNormalizer implements DataNormalizer<any, Normalize
 // Commerce Tools Normalizers
 export class CommerceToolsCustomerNormalizer extends CustomerNormalizer {
 	normalize(data: any): NormalizedCustomer {
+		const now = new Date();
 		return {
 			id: data.id,
 			email: data.email,
 			isActive: true,
 			storeName: undefined,
-			createdAt: new Date(data.createdAt),
-			updatedAt: new Date(data.lastModifiedAt),
+			createdAt: data.createdAt ? new Date(data.createdAt) : now,
+			updatedAt: data.lastModifiedAt ? new Date(data.lastModifiedAt) : now,
 		};
 	}
 }

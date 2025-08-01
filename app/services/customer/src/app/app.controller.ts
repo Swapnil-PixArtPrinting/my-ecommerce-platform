@@ -1,8 +1,10 @@
-import { Controller, Post, Body, Get, Param, NotFoundException, Headers } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, Headers } from '@nestjs/common';
 import { AppService } from './app.service';
 import { RegisterData } from './interfaces';
 import { ConfigService, StoreIdentifier } from '@comcore/common';
 import { CommerceService, CommerceProviderType } from '@comcore/core-commerce';
+import { ApiResponse } from '@comcore/shared/types';
+import { createLogMessage, formatLogMessage } from '@comcore/shared/logging';
 
 type RegisterCustomerDto = RegisterData;
 
@@ -22,56 +24,71 @@ export class AppController {
 		return result;
 	}
 
-	@Post(':id/documents')
-	async uploadCustomerDocument(
-		@Param('id') customerId: string,
-		@Body() { document, type }: { document: Buffer; type: string },
-	) {
-		// Verify customer exists before attempting document upload
-		const customer = await this.commerceService.getCustomerById(customerId);
-		if (!customer) {
-			throw new NotFoundException(`Customer with id ${customerId} not found`);
-		}
-		// TODO: Implement document storage when AWS is configured
-		return { message: 'Document upload will be implemented when AWS is configured' };
-	}
-
-	@Get(':id/documents')
-	async getCustomerDocuments(@Param('id') customerId: string) {
-		// Verify customer exists before attempting to fetch documents
-		const customer = await this.commerceService.getCustomerById(customerId);
-		if (!customer) {
-			throw new NotFoundException(`Customer with id ${customerId} not found`);
-		}
-		// TODO: Implement document retrieval when AWS is configured
-		return { documents: [] };
-	}
-
 	@Get('email/:email')
 	async getCustomerByEmail(@Param('email') email: string) {
-		const customer = await this.commerceService.getCustomerByEmail(email);
-		if (!customer) {
-			throw new NotFoundException(`Customer with email ${email} not found`);
+		try {
+			const customer = await this.commerceService.getCustomerByEmail(email);
+			if (!customer) {
+				return ApiResponse.error(`Customer with email ${email} not found`);
+			}
+
+			// Log the event
+			console.log(
+				formatLogMessage(
+					createLogMessage(
+						'info',
+						`Customer fetched by email: ${email}`,
+						'CustomerLookup',
+					),
+				),
+			);
+
+			return ApiResponse.success({ customer });
+		} catch (error) {
+			console.error(
+				formatLogMessage(
+					createLogMessage(
+						'error',
+						`Error fetching customer by email: ${error.message}`,
+						'CustomerLookup',
+					),
+				),
+			);
+			return ApiResponse.error(
+				error instanceof Error ? error.message : 'Customer lookup failed',
+			);
 		}
-		return customer;
 	}
 
 	@Get(':id')
 	async getCustomerById(@Param('id') id: string) {
-		const customer = await this.commerceService.getCustomerById(id);
-		if (!customer) {
-			throw new NotFoundException(`Customer with id ${id} not found`);
-		}
-		return customer;
-	}
+		try {
+			const customer = await this.commerceService.getCustomerById(id);
+			if (!customer) {
+				return ApiResponse.error(`Customer with id ${id} not found`);
+			}
 
-	@Get('store/info')
-	async getStoreInfo() {
-		const storeConfig = this.configService.getCurrentStore();
-		const products = await this.commerceService.getProducts();
-		return {
-			...storeConfig,
-			productsCount: products.length,
-		};
+			// Log the event
+			console.log(
+				formatLogMessage(
+					createLogMessage('info', `Customer fetched by id: ${id}`, 'CustomerLookup'),
+				),
+			);
+
+			return ApiResponse.success({ customer });
+		} catch (error) {
+			console.error(
+				formatLogMessage(
+					createLogMessage(
+						'error',
+						`Error fetching customer by id: ${error.message}`,
+						'CustomerLookup',
+					),
+				),
+			);
+			return ApiResponse.error(
+				error instanceof Error ? error.message : 'Customer lookup failed',
+			);
+		}
 	}
 }

@@ -23,16 +23,16 @@
 			"defaultConfiguration": "development",
 			"dependsOn": ["build"],
 			"options": {
-				"buildTarget": "customer-service:build",
+				"buildTarget": "services-customer:build",
 				"watch": true,
 				"runBuildTargetDependencies": true
 			},
 			"configurations": {
 				"development": {
-					"buildTarget": "customer-service:build:development"
+					"buildTarget": "services-customer:build:development"
 				},
 				"production": {
-					"buildTarget": "customer-service:build:production"
+					"buildTarget": "services-customer:build:production"
 				}
 			}
 		}

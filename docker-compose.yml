@@ -1,0 +1,108 @@
+services:
+    # Nginx API Gateway
+    nginx:
+        image: nginx:alpine
+        container_name: ecommerce-nginx
+        ports:
+            - '80:80'
+            - '443:443'
+        volumes:
+            - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf
+            - ./docker/nginx/conf.d:/etc/nginx/conf.d
+        depends_on:
+            - customer-service
+            - order-service
+        networks:
+            - ecommerce-network
+        restart: unless-stopped
+
+    # Redis Cache
+    redis:
+        image: redis:7-alpine
+        container_name: ecommerce-redis
+        ports:
+            - '6379:6379'
+        volumes:
+            - redis-data:/data
+            - ./docker/redis/redis.conf:/usr/local/etc/redis/redis.conf
+        command: redis-server /usr/local/etc/redis/redis.conf
+        networks:
+            - ecommerce-network
+        restart: unless-stopped
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 10s
+            timeout: 3s
+            retries: 3
+
+    # Customer Service
+    customer-service:
+        build:
+            context: .
+            dockerfile: docker/customer-service/Dockerfile
+        container_name: ecommerce-customer-service
+        ports:
+            - '3001:3000'
+            - '50051:50051' # gRPC port
+        environment:
+            - NODE_ENV=production
+            - REDIS_HOST=redis
+            - REDIS_PORT=6379
+            - GRPC_PORT=50051
+            - PORT=3000
+        volumes:
+            - ./app/services/customer/src:/app/src
+        depends_on:
+            redis:
+                condition: service_healthy
+        networks:
+            - ecommerce-network
+        restart: unless-stopped
+        healthcheck:
+            test: ['CMD', 'curl', '-f', 'http://localhost:3000/health']
+            interval: 30s
+            timeout: 10s
+            retries: 3
+
+    # Order Service
+    order-service:
+        build:
+            context: .
+            dockerfile: docker/order-service/Dockerfile
+        container_name: ecommerce-order-service
+        ports:
+            - '3002:3000'
+            - '50052:50052' # gRPC port
+        environment:
+            - NODE_ENV=production
+            - REDIS_HOST=redis
+            - REDIS_PORT=6379
+            - GRPC_PORT=50052
+            - PORT=3000
+            - CUSTOMER_SERVICE_GRPC_URL=customer-service:50051
+        volumes:
+            - ./app/services/order/src:/app/src
+        depends_on:
+            redis:
+                condition: service_healthy
+            customer-service:
+                condition: service_healthy
+        networks:
+            - ecommerce-network
+        restart: unless-stopped
+        healthcheck:
+            test: ['CMD', 'curl', '-f', 'http://localhost:3000/health']
+            interval: 30s
+            timeout: 10s
+            retries: 3
+
+networks:
+    ecommerce-network:
+        driver: bridge
+        ipam:
+            config:
+                - subnet: 172.20.0.0/16
+
+volumes:
+    redis-data:
+        driver: local

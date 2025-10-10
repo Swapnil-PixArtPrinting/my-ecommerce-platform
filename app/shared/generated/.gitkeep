@@ -1,0 +1,21 @@
+# Generated gRPC Files
+
+This directory contains auto-generated gRPC client and server files from proto definitions.
+
+## Files Generated
+
+-   `customer_pb.js` - Customer service message definitions
+-   `customer_grpc_pb.js` - Customer service gRPC definitions
+-   `order_pb.js` - Order service message definitions
+-   `order_grpc_pb.js` - Order service gRPC definitions
+
+## Do Not Edit
+
+These files are automatically generated from proto files in `../proto/`.
+Any manual changes will be overwritten during the next build.
+
+## Generation Command
+
+```bash
+npm run proto:generate
+```

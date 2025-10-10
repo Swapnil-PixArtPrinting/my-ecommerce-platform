@@ -1,0 +1,115 @@
+version: '3.8'
+
+services:
+    # Nginx API Gateway - Development Mode
+    nginx:
+        image: nginx:alpine
+        container_name: ecommerce-nginx-dev
+        restart: unless-stopped
+        ports:
+            - '80:80'
+        volumes:
+            - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf
+            - ./docker/nginx/conf.d:/etc/nginx/conf.d
+        depends_on:
+            - customer-service
+            - order-service
+        healthcheck:
+            test:
+                ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://localhost/health']
+            interval: 30s
+            timeout: 10s
+            retries: 3
+
+    # Redis Cache Service
+    redis:
+        image: redis:7-alpine
+        container_name: ecommerce-redis-dev
+        restart: unless-stopped
+        ports:
+            - '6379:6379'
+        command: redis-server --appendonly yes
+        volumes:
+            - redis_data:/data
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 10s
+            timeout: 3s
+            retries: 5
+
+    # Customer Service - Development Mode (no build step)
+    customer-service:
+        image: node:20-alpine
+        container_name: ecommerce-customer-dev
+        working_dir: /app
+        restart: unless-stopped
+        ports:
+            - '3001:3000'
+            - '50051:50051'
+        environment:
+            - NODE_ENV=development
+            - REDIS_URL=redis://redis:6379
+        volumes:
+            - .:/app
+            - node_modules_customer:/app/node_modules
+        command: sh -c "npm ci --ignore-scripts && npx nx serve services-customer --host 0.0.0.0"
+        depends_on:
+            redis:
+                condition: service_healthy
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'wget',
+                    '--no-verbose',
+                    '--tries=1',
+                    '--spider',
+                    'http://localhost:3000/health',
+                ]
+            interval: 30s
+            timeout: 10s
+            retries: 3
+            start_period: 30s
+
+    # Order Service - Development Mode (no build step)
+    order-service:
+        image: node:20-alpine
+        container_name: ecommerce-order-dev
+        working_dir: /app
+        restart: unless-stopped
+        ports:
+            - '3002:3000'
+            - '50052:50052'
+        environment:
+            - NODE_ENV=development
+            - REDIS_URL=redis://redis:6379
+        volumes:
+            - .:/app
+            - node_modules_order:/app/node_modules
+        command: sh -c "npm ci --ignore-scripts && npx nx serve services-order --host 0.0.0.0"
+        depends_on:
+            redis:
+                condition: service_healthy
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'wget',
+                    '--no-verbose',
+                    '--tries=1',
+                    '--spider',
+                    'http://localhost:3000/health',
+                ]
+            interval: 30s
+            timeout: 10s
+            retries: 3
+            start_period: 30s
+
+volumes:
+    redis_data:
+    node_modules_customer:
+    node_modules_order:
+
+networks:
+    default:
+        name: ecommerce-network

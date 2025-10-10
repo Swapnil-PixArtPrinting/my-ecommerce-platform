@@ -1,0 +1,81 @@
+# Production Docker Compose Override
+# This file extends the base docker-compose.yml for production deployment
+
+version: '3.8'
+
+services:
+    nginx:
+        restart: always
+        environment:
+            - NGINX_WORKER_PROCESSES=auto
+            - NGINX_WORKER_CONNECTIONS=1024
+        deploy:
+            resources:
+                limits:
+                    memory: 256M
+                    cpus: '0.5'
+                reservations:
+                    memory: 128M
+                    cpus: '0.25'
+
+    redis:
+        restart: always
+        command: redis-server /usr/local/etc/redis/redis.conf --requirepass ${REDIS_PASSWORD:-}
+        environment:
+            - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+        deploy:
+            resources:
+                limits:
+                    memory: 512M
+                    cpus: '1.0'
+                reservations:
+                    memory: 256M
+                    cpus: '0.5'
+        volumes:
+            - redis-data:/data
+            - ./docker/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+
+    customer-service:
+        restart: always
+        environment:
+            - NODE_ENV=production
+            - REDIS_HOST=redis
+            - REDIS_PORT=6379
+            - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+            - GRPC_PORT=50051
+            - PORT=3000
+            - LOG_LEVEL=info
+        deploy:
+            resources:
+                limits:
+                    memory: 1G
+                    cpus: '1.0'
+                reservations:
+                    memory: 512M
+                    cpus: '0.5'
+        volumes: [] # Remove volume mounts for production
+
+    order-service:
+        restart: always
+        environment:
+            - NODE_ENV=production
+            - REDIS_HOST=redis
+            - REDIS_PORT=6379
+            - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+            - GRPC_PORT=50052
+            - PORT=3000
+            - CUSTOMER_SERVICE_GRPC_URL=customer-service:50051
+            - LOG_LEVEL=info
+        deploy:
+            resources:
+                limits:
+                    memory: 1G
+                    cpus: '1.0'
+                reservations:
+                    memory: 512M
+                    cpus: '0.5'
+        volumes: [] # Remove volume mounts for production
+
+volumes:
+    redis-data:
+        driver: local

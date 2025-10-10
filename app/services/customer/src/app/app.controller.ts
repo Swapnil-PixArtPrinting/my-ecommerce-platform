@@ -8,7 +8,7 @@ import { createLogMessage, formatLogMessage } from '@comcore/shared/logging';
 
 type RegisterCustomerDto = RegisterData;
 
-@Controller('customers')
+@Controller()
 export class AppController {
 	constructor(
 		private readonly appService: AppService,
@@ -16,7 +16,17 @@ export class AppController {
 		private readonly commerceService: CommerceService,
 	) {}
 
-	@Post('register')
+	@Get('health')
+	async health() {
+		return {
+			status: 'ok',
+			service: 'customer-service',
+			timestamp: new Date().toISOString(),
+			uptime: process.uptime(),
+		};
+	}
+
+	@Post('customers/register')
 	async register(@Body() registerData: RegisterCustomerDto) {
 		const result = await this.appService.register({
 			...registerData,

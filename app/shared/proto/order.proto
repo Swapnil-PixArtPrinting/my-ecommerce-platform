@@ -1,0 +1,212 @@
+syntax = "proto3";
+
+package order;
+
+service OrderService {
+  rpc GetOrder(GetOrderRequest) returns (GetOrderResponse);
+  rpc GetOrdersByCustomer(GetOrdersByCustomerRequest) returns (GetOrdersByCustomerResponse);
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
+  rpc UpdateOrder(UpdateOrderRequest) returns (UpdateOrderResponse);
+  rpc CancelOrder(CancelOrderRequest) returns (CancelOrderResponse);
+  rpc GetCart(GetCartRequest) returns (GetCartResponse);
+  rpc AddToCart(AddToCartRequest) returns (AddToCartResponse);
+  rpc RemoveFromCart(RemoveFromCartRequest) returns (RemoveFromCartResponse);
+  rpc UpdateCartItem(UpdateCartItemRequest) returns (UpdateCartItemResponse);
+  rpc ClearCart(ClearCartRequest) returns (ClearCartResponse);
+}
+
+message Order {
+  string id = 1;
+  string customerId = 2;
+  string customerEmail = 3;
+  OrderStatus status = 4;
+  repeated LineItem lineItems = 5;
+  Address billingAddress = 6;
+  Address shippingAddress = 7;
+  Money totalPrice = 8;
+  Money taxAmount = 9;
+  Money shippingCost = 10;
+  string createdAt = 11;
+  string updatedAt = 12;
+  string storeKey = 13;
+  map<string, string> customFields = 14;
+}
+
+message Cart {
+  string id = 1;
+  string customerId = 2;
+  repeated LineItem lineItems = 3;
+  Money totalPrice = 4;
+  string storeKey = 5;
+  string createdAt = 6;
+  string updatedAt = 7;
+}
+
+message LineItem {
+  string id = 1;
+  string productId = 2;
+  string productName = 3;
+  string variantId = 4;
+  int32 quantity = 5;
+  Money unitPrice = 6;
+  Money totalPrice = 7;
+  map<string, string> attributes = 8;
+}
+
+message Address {
+  string id = 1;
+  string firstName = 2;
+  string lastName = 3;
+  string streetName = 4;
+  string streetNumber = 5;
+  string city = 6;
+  string postalCode = 7;
+  string country = 8;
+  string state = 9;
+  string company = 10;
+  string phone = 11;
+}
+
+message Money {
+  int64 centAmount = 1;
+  string currencyCode = 2;
+}
+
+enum OrderStatus {
+  PENDING = 0;
+  CONFIRMED = 1;
+  PROCESSING = 2;
+  SHIPPED = 3;
+  DELIVERED = 4;
+  CANCELLED = 5;
+  RETURNED = 6;
+}
+
+message GetOrderRequest {
+  string orderId = 1;
+  string storeKey = 2;
+}
+
+message GetOrderResponse {
+  bool success = 1;
+  string message = 2;
+  Order order = 3;
+}
+
+message GetOrdersByCustomerRequest {
+  string customerId = 1;
+  string storeKey = 2;
+  int32 limit = 3;
+  int32 offset = 4;
+}
+
+message GetOrdersByCustomerResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Order orders = 3;
+  int32 total = 4;
+}
+
+message CreateOrderRequest {
+  string customerId = 1;
+  string customerEmail = 2;
+  repeated LineItem lineItems = 3;
+  Address billingAddress = 4;
+  Address shippingAddress = 5;
+  string storeKey = 6;
+  map<string, string> customFields = 7;
+}
+
+message CreateOrderResponse {
+  bool success = 1;
+  string message = 2;
+  Order order = 3;
+  string orderId = 4;
+}
+
+message UpdateOrderRequest {
+  string orderId = 1;
+  OrderStatus status = 2;
+  Address billingAddress = 3;
+  Address shippingAddress = 4;
+  string storeKey = 5;
+  map<string, string> customFields = 6;
+}
+
+message UpdateOrderResponse {
+  bool success = 1;
+  string message = 2;
+  Order order = 3;
+}
+
+message CancelOrderRequest {
+  string orderId = 1;
+  string reason = 2;
+  string storeKey = 3;
+}
+
+message CancelOrderResponse {
+  bool success = 1;
+  string message = 2;
+  Order order = 3;
+}
+
+message GetCartRequest {
+  string customerId = 1;
+  string storeKey = 2;
+}
+
+message GetCartResponse {
+  bool success = 1;
+  string message = 2;
+  Cart cart = 3;
+}
+
+message AddToCartRequest {
+  string customerId = 1;
+  string productId = 2;
+  string variantId = 3;
+  int32 quantity = 4;
+  string storeKey = 5;
+}
+
+message AddToCartResponse {
+  bool success = 1;
+  string message = 2;
+  Cart cart = 3;
+}
+
+message RemoveFromCartRequest {
+  string customerId = 1;
+  string lineItemId = 2;
+  string storeKey = 3;
+}
+
+message RemoveFromCartResponse {
+  bool success = 1;
+  string message = 2;
+  Cart cart = 3;
+}
+
+message UpdateCartItemRequest {
+  string customerId = 1;
+  string lineItemId = 2;
+  int32 quantity = 3;
+  string storeKey = 4;
+}
+
+message UpdateCartItemResponse {
+  bool success = 1;
+  string message = 2;
+  Cart cart = 3;
+}
+
+message ClearCartRequest {
+  string customerId = 1;
+  string storeKey = 2;
+}
+
+message ClearCartResponse {
+  bool success = 1;
+  string message = 2;
+}
